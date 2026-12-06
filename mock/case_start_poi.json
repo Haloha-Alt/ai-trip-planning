@@ -1,0 +1,10 @@
+{
+  "_note": "start_poi_id 指定首站（允许突破兴趣过滤）",
+  "request": {
+    "start_poi_id": "DL003",
+    "interests": [
+      "餐饮"
+    ],
+    "top_n": 4
+  }
+}

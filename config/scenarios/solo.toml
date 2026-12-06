@@ -1,0 +1,128 @@
+# 场景：solo —— 一人食 / 独处模式（一个人的半天怎么过）
+#
+# 一个人出门的真实需求不是"多看几个点"，而是：
+#   · 不用跟人挤 —— 安静、不赶台、能坐久一点；
+#   · 不尴尬 —— 有吧台/小桌，不用点一桌菜；
+#   · 有边界 —— 一个人容易逛过头，给一条"逛到这里就够"的线。
+#
+# 事实来自 `data/cities/<key>/solo_guide.csv`：安静度（1-5）、有没有吧台位、
+# 一个人能坐多久。点位复用城市约会包（`pois_date.csv`）。
+#
+# ⚠️ 顶层参数必须写在第一张 [table] 之前。
+
+name = "solo"
+default_strategy = "date"
+
+# ---- 时间窗：一个下午 ----
+day_start = "10:00"
+day_end = "18:00"
+
+# ---- 预算：一个人吃饭+一杯咖啡 ----
+daily_budget = 100.0
+
+days = 1
+max_poi_per_day = 4
+default_top_n = 3
+default_pace = "relaxed"
+min_candidates = 4
+
+[pace_factor]
+relaxed = 1.0
+normal = 1.0
+packed = 1.0
+
+[transport_speed_kmh]
+walk = 4.5
+bike = 12.0
+bus = 18.0
+metro = 30.0
+car = 35.0
+
+[transport_cost_per_km]
+walk = 0.0
+bike = 0.0
+bus = 2.0
+metro = 3.0
+car = 0.8
+
+default_mode = "walk"
+
+[weights]
+satisfaction = 0.55
+cost = 0.25
+time = 0.10
+distance = 0.10
+
+[weight_presets.save]
+satisfaction = 0.40
+cost = 0.50
+time = 0.05
+distance = 0.05
+
+[weight_presets.fast]
+satisfaction = 0.40
+cost = 0.15
+time = 0.35
+distance = 0.10
+
+[weight_presets.comfort]
+satisfaction = 0.60
+cost = 0.15
+time = 0.15
+distance = 0.10
+
+[interest_alias]
+"咖啡" = ["咖啡"]
+"喝咖啡" = ["咖啡"]
+"甜品" = ["甜品"]
+"看书" = ["展馆"]
+"博物馆" = ["展馆"]
+"散步" = ["散步", "户外"]
+"海边" = ["海景"]
+"安静" = ["室内"]
+"一个人" = ["室内"]
+"吃饭" = ["餐饮"]
+"午饭" = ["餐饮"]
+
+[data_files]
+pois = "cities/dalian/pois_date.csv"
+matrix = "cities/dalian/travel_matrix.csv"
+poi_routing = "city_pois:pois_date.csv"
+
+[meal]
+window = ["12:00", "13:00"]
+categories = ["餐饮"]
+bonus = 0.15
+cooldown_min = 180
+
+[anchor_buffer]
+"餐饮" = 5
+default = 0
+
+# ---- 独处模式的业务数值 ----
+[mode]
+# 只排选好的那几站，段内不再塞点 —— 卡片与行程必须一致
+allow_extras = false
+# 一天最多几个点：一个人出门，三个点已经很充实
+max_stops = 3
+# 安静度权重（1-5 分归一化后乘这个系数）
+quiet_weight = 0.35
+# 默认最低安静度（3 = 稍吵的商场不行）
+min_quiet = 3
+# 一个人默认能坐多久（分钟），面板可改
+default_stay_min = 90
+[[mode.slots]]
+name = "咖啡 / 上午"
+time = "10:00"
+duration_min = 90
+categories = ["咖啡", "甜品"]
+[[mode.slots]]
+name = "午饭"
+time = "12:30"
+duration_min = 60
+categories = ["餐饮"]
+[[mode.slots]]
+name = "下午"
+time = "14:30"
+duration_min = 120
+categories = ["展馆", "户外", "咖啡"]

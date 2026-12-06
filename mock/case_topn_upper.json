@@ -1,0 +1,9 @@
+{
+  "_note": "top_n 打到上限附近（8）：校验不越界",
+  "request": {
+    "top_n": 8,
+    "daily_budget": 500,
+    "start_time": "08:00",
+    "end_time": "21:00"
+  }
+}

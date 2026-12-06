@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坐标点选 · dalian</title>
+<style>
+  :root{--line:#e3e6ea;--ink:#1f2328;--muted:#6b7280;--accent:#2563eb;--ok:#059669;--warn:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink)}
+  header{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  h1{font-size:15px;margin:0 8px 0 0;font-weight:600}
+  .muted{color:var(--muted);font-size:12px}
+  input,button{font:inherit}
+  input[type=text]{padding:5px 8px;border:1px solid var(--line);border-radius:6px;min-width:220px}
+  button{padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+  button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  #wrap{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 54px)}
+  #list{overflow:auto;border-right:1px solid var(--line)}
+  .item{padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+  .item:hover{background:#f7f9fc}
+  .item.on{background:#eef4ff;box-shadow:inset 3px 0 0 var(--accent)}
+  .item.done .nm{text-decoration:line-through;color:var(--muted)}
+  .nm{font-weight:500}
+  .sub{font-size:11px;color:var(--muted)}
+  .tick{color:var(--ok);font-weight:700}
+  #map{position:relative}
+  #mapBox{width:100%;height:100%}
+  #fallback{position:absolute;inset:0;display:none;place-content:center;text-align:center;padding:40px;gap:10px}
+  #fallback.show{display:grid}
+  #hint{position:absolute;left:12px;top:12px;z-index:5;background:rgba(255,255,255,.94);
+        border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:420px}
+  #hint b{color:var(--accent)}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>坐标点选 · 大连理工大学</h1>
+  <select id="filter" title="只看某一类"><option value="">全部类别</option></select>
+  <span class="muted" id="prog"></span>
+  <span style="flex:1"></span>
+  <input type="text" id="key" placeholder="高德 JS API Key（粘贴后点载入）">
+  <button id="loadKey">载入底图</button>
+  <button class="primary" id="export">导出 picked_coords.csv</button>
+</header>
+
+<div id="wrap">
+  <div id="list"></div>
+  <div id="map">
+    <div id="mapBox"></div>
+    <div id="hint">
+      <b id="who">选一个点</b><br>
+      <span class="muted">在地图上点屋顶确认位置；认不准就按「跳过」，别硬点。
+      当前坐标：<span id="cur">—</span></span>
+    </div>
+    <div id="fallback">
+      <div>
+        <p><b>底图没加载</b></p>
+        <p class="muted">高德 JS Key 没配或不在白名单。三条退路：<br>
+        ① 在右上角粘贴 Key 后点「载入底图」；<br>
+        ② 打开 <a href="https://lbs.amap.com/tools/picker" target="_blank">高德坐标拾取器</a>，
+           把「经度,纬度」粘到下面；<br>
+        ③ 本校人凭记忆填也是可以的 —— 比自动匹配强（见 docs/16）。</p>
+        <p><input type="text" id="manual" placeholder="121.52880,38.88310 或 38.88310,121.52880" style="min-width:320px">
+           <button id="applyManual">记为当前点</button></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bar">
+  <button id="skip">跳过这个</button>
+  <button id="prev">上一个</button>
+  <span class="muted">点「导出」前不用保存，进度自动存在浏览器里（同一台机器同一浏览器）。</span>
+</div>
+
+<script>
+const CITY = "dalian";
+const SEED_KEY = "196ab7a768dd05e6e73d91ffc2f51b85";
+const SEED_SEC = "807d02340f25c2814c6eff1e1f4d3730";
+const POINTS = [{"pid": "DL006", "name": "大学生活动中心", "category": "活动中心", "address": "凌水主校区中部", "lat": 38.8836, "lon": 121.5308, "file": "pois.csv"}, {"pid": "DL007", "name": "第一食堂", "category": "食堂", "address": "凌水主校区中部", "lat": 38.8832, "lon": 121.5295, "file": "pois.csv"}, {"pid": "DL008", "name": "第二食堂", "category": "食堂", "address": "西山生活区", "lat": 38.8826, "lon": 121.5305, "file": "pois.csv"}, {"pid": "DL009", "name": "第三食堂", "category": "食堂", "address": "凌水主校区西部", "lat": 38.8851, "lon": 121.5289, "file": "pois.csv"}, {"pid": "DL010", "name": "清真食堂", "category": "食堂", "address": "西山生活区", "lat": 38.8829, "lon": 121.5312, "file": "pois.csv"}, {"pid": "DL011", "name": "西山咖啡屋", "category": "咖啡", "address": "西山生活区", "lat": 38.882, "lon": 121.53, "file": "pois.csv"}, {"pid": "DL012", "name": "菜鸟驿站(西山)", "category": "快递", "address": "西山生活区", "lat": 38.8821, "lon": 121.5316, "file": "pois.csv"}, {"pid": "DL013", "name": "京东快递点", "category": "快递", "address": "凌水主校区西部", "lat": 38.8839, "lon": 121.5279, "file": "pois.csv"}, {"pid": "DL014", "name": "校内超市", "category": "超市", "address": "凌水主校区中部", "lat": 38.8835, "lon": 121.5293, "file": "pois.csv"}, {"pid": "DL015", "name": "便利店(宿舍区)", "category": "便利店", "address": "西山生活区", "lat": 38.8818, "lon": 121.5307, "file": "pois.csv"}, {"pid": "DL016", "name": "文印中心", "category": "打印", "address": "凌水主校区中部", "lat": 38.8833, "lon": 121.5301, "file": "pois.csv"}, {"pid": "DL017", "name": "文具书店", "category": "购物", "address": "凌水主校区中部", "lat": 38.8834, "lon": 121.5296, "file": "pois.csv"}, {"pid": "DL018", "name": "校园理发店", "category": "生活服务", "address": "西山生活区", "lat": 38.8823, "lon": 121.531, "file": "pois.csv"}, {"pid": "DL019", "name": "洗衣房", "category": "生活服务", "address": "西山生活区", "lat": 38.8819, "lon": 121.5311, "file": "pois.csv"}, {"pid": "DL020", "name": "水果店", "category": "购物", "address": "西山生活区", "lat": 38.8827, "lon": 121.5313, "file": "pois.csv"}, {"pid": "DL022", "name": "校园药店", "category": "医疗", "address": "凌水主校区中部", "lat": 38.8847, "lon": 121.5294, "file": "pois.csv"}, {"pid": "DL023", "name": "田径场", "category": "运动", "address": "凌水主校区北部", "lat": 38.8857, "lon": 121.53, "file": "pois.csv"}, {"pid": "DL026", "name": "室外篮球场", "category": "运动", "address": "凌水主校区北部", "lat": 38.8855, "lon": 121.5295, "file": "pois.csv"}, {"pid": "DL028", "name": "公交站·理工大学", "category": "交通", "address": "校区西南门外", "lat": 38.8801, "lon": 121.5261, "file": "pois.csv"}, {"pid": "DL029", "name": "校车站", "category": "交通", "address": "凌水主校区中部", "lat": 38.8828, "lon": 121.5285, "file": "pois.csv"}, {"pid": "DL030", "name": "西山生活区广场", "category": "广场", "address": "西山生活区", "lat": 38.882, "lon": 121.5303, "file": "pois.csv"}, {"pid": "DL031", "name": "凌水河畔步道", "category": "公园", "address": "凌水主校区西北", "lat": 38.8866, "lon": 121.5268, "file": "pois.csv"}, {"pid": "DL032", "name": "教材书店", "category": "书店", "address": "凌水主校区西部", "lat": 38.8837, "lon": 121.5283, "file": "pois.csv"}, {"pid": "DL033", "name": "校内银行网点", "category": "银行", "address": "凌水主校区西部", "lat": 38.884, "lon": 121.5286, "file": "pois.csv"}, {"pid": "DL034", "name": "邮政服务点", "category": "邮政", "address": "凌水主校区西部", "lat": 38.8841, "lon": 121.5289, "file": "pois.csv"}, {"pid": "DL035", "name": "打印复印(西山)", "category": "打印", "address": "西山生活区", "lat": 38.8819, "lon": 121.5306, "file": "pois.csv"}, {"pid": "DL036", "name": "自习室(活动中心)", "category": "自习室", "address": "凌水主校区中部", "lat": 38.8836, "lon": 121.5309, "file": "pois.csv"}, {"pid": "DL037", "name": "图书馆研讨间", "category": "自习室", "address": "凌水主校区西部", "lat": 38.8844, "lon": 121.5274, "file": "pois.csv"}, {"pid": "DL038", "name": "教工食堂", "category": "食堂", "address": "凌水主校区中部", "lat": 38.885, "lon": 121.5298, "file": "pois.csv"}, {"pid": "DL039", "name": "西门外小吃街", "category": "餐饮", "address": "校区西门外", "lat": 38.8808, "lon": 121.5272, "file": "pois.csv"}, {"pid": "DL044", "name": "健身房(校外)", "category": "健身", "address": "高新园区", "lat": 38.876, "lon": 121.535, "file": "pois.csv"}, {"pid": "DL045", "name": "快递柜(北山)", "category": "快递", "address": "北山生活区", "lat": 38.8872, "lon": 121.5299, "file": "pois.csv"}, {"pid": "DL046", "name": "第四食堂", "category": "食堂", "address": "北山生活区", "lat": 38.8874, "lon": 121.5296, "file": "pois.csv"}, {"pid": "DL201", "name": "西安路商圈", "category": "商圈", "address": "沙河口区西安路", "lat": 38.9205, "lon": 121.5785, "file": "pois_date.csv"}, {"pid": "DL202", "name": "中央大道购物广场", "category": "购物", "address": "沙河口区西安路中央大道", "lat": 38.9212, "lon": 121.5768, "file": "pois_date.csv"}, {"pid": "DL203", "name": "罗斯福广场", "category": "购物", "address": "沙河口区西安路", "lat": 38.9188, "lon": 121.5801, "file": "pois_date.csv"}, {"pid": "DL204", "name": "锦辉商城", "category": "购物", "address": "沙河口区西安路", "lat": 38.9218, "lon": 121.5802, "file": "pois_date.csv"}, {"pid": "DL205", "name": "西安路万达影城", "category": "电影", "address": "西安路中央大道内", "lat": 38.921, "lon": 121.577, "file": "pois_date.csv"}, {"pid": "DL206", "name": "西安路百丽宫影城", "category": "电影", "address": "沙河口区西安路", "lat": 38.9192, "lon": 121.579, "file": "pois_date.csv"}, {"pid": "DL207", "name": "大连老菜馆(西安路店)", "category": "餐饮", "address": "沙河口区西安路", "lat": 38.9198, "lon": 121.5778, "file": "pois_date.csv"}, {"pid": "DL208", "name": "拾光小馆(西安路)", "category": "餐饮", "address": "沙河口区西安路", "lat": 38.9215, "lon": 121.5755, "file": "pois_date.csv"}, {"pid": "DL209", "name": "川香居(西安路)", "category": "餐饮", "address": "沙河口区西安路", "lat": 38.92, "lon": 121.581, "file": "pois_date.csv"}, {"pid": "DL210", "name": "花园日本料理(西安路)", "category": "餐饮", "address": "沙河口区西安路", "lat": 38.9222, "lon": 121.5772, "file": "pois_date.csv"}, {"pid": "DL211", "name": "星屿咖啡(西安路)", "category": "咖啡", "address": "沙河口区西安路", "lat": 38.9206, "lon": 121.5793, "file": "pois_date.csv"}, {"pid": "DL212", "name": "半糖甜品(西安路)", "category": "甜品", "address": "沙河口区西安路", "lat": 38.9194, "lon": 121.577, "file": "pois_date.csv"}, {"pid": "DL213", "name": "夜色清吧(西安路)", "category": "娱乐", "address": "沙河口区西安路", "lat": 38.9203, "lon": 121.576, "file": "pois_date.csv"}, {"pid": "DL214", "name": "西城密室逃脱(西安路)", "category": "娱乐", "address": "沙河口区西安路", "lat": 38.921, "lon": 121.5748, "file": "pois_date.csv"}, {"pid": "DL215", "name": "星球电玩城(西安路)", "category": "娱乐", "address": "沙河口区西安路", "lat": 38.9185, "lon": 121.5788, "file": "pois_date.csv"}, {"pid": "DL221", "name": "星海游乐场", "category": "娱乐", "address": "星海广场东侧", "lat": 38.8845, "lon": 121.5885, "file": "pois_date.csv"}, {"pid": "DL225", "name": "海边咖啡(星海广场店)", "category": "咖啡", "address": "星海广场", "lat": 38.8838, "lon": 121.5898, "file": "pois_date.csv"}, {"pid": "DL226", "name": "落日甜品屋(星海)", "category": "甜品", "address": "星海广场", "lat": 38.8822, "lon": 121.59, "file": "pois_date.csv"}, {"pid": "DL227", "name": "星海渔港(星海广场店)", "category": "餐饮", "address": "星海广场", "lat": 38.8848, "lon": 121.588, "file": "pois_date.csv"}, {"pid": "DL228", "name": "面朝大海餐厅(星海)", "category": "餐饮", "address": "星海广场", "lat": 38.883, "lon": 121.5925, "file": "pois_date.csv"}, {"pid": "DL229", "name": "小满食堂(星海)", "category": "餐饮", "address": "星海广场周边", "lat": 38.8815, "lon": 121.589, "file": "pois_date.csv"}, {"pid": "DL230", "name": "星海CGV影城", "category": "电影", "address": "星海广场", "lat": 38.8852, "lon": 121.5875, "file": "pois_date.csv"}, {"pid": "DL232", "name": "跨海大桥观景点", "category": "户外", "address": "星海湾大桥南岸", "lat": 38.8748, "lon": 121.595, "file": "pois_date.csv"}];
+
+const LS = 'coordpick:' + CITY;
+let picked = JSON.parse(localStorage.getItem(LS) || '{}');   // poi_id -> [lon,lat]
+let cur = null, map = null, marker = null, Map0 = null;
+
+const $ = id => document.getElementById(id);
+
+function save(){ localStorage.setItem(LS, JSON.stringify(picked)); render(); }
+
+/* 按类别筛：西安路那一整块（商圈/购物/电影/餐饮）可以一次过完，不用在 56 条里翻 */
+function pool(){
+  const f = ($('filter') && $('filter').value) || '';
+  return f ? POINTS.filter(p => p.category === f) : POINTS;
+}
+
+function nextTodo(from){
+  const arr = pool().filter(p => !picked[p.pid]);
+  if (!arr.length) return null;
+  const i = from ? arr.findIndex(p => p.pid === from) : -1;
+  return arr[(i + 1) % arr.length] || null;
+}
+
+function render(){
+  const arr = pool();
+  const doneAll = Object.keys(picked).length;
+  const f = $('filter') ? ($('filter').value || '') : '';
+  $('prog').textContent = '已点 ' + doneAll + ' / ' + POINTS.length
+    + (f ? '（当前筛选 ' + arr.length + ' 条）' : '');
+  $('list').innerHTML = arr.map(p => {
+    const done = !!picked[p.pid];
+    const xy = done ? picked[p.pid] : [p.lon, p.lat];
+    return '<div class="item' + (done ? ' done' : '') + (cur && cur.pid === p.pid ? ' on' : '') +
+      '" data-pid="' + p.pid + '">' +
+      '<span class="tick">' + (done ? '✓' : '·') + '</span>' +
+      '<span style="flex:1"><span class="nm">' + p.name + '</span>' +
+      '<div class="sub">' + p.pid + ' · ' + p.category + ' · ' + p.address +
+      '<br>' + xy[1].toFixed(5) + ',' + xy[0].toFixed(5) + '</div></span></div>';
+  }).join('');
+  [...document.querySelectorAll('.item')].forEach(el => {
+    el.onclick = () => focus(el.dataset.pid);
+  });
+  if (cur) {
+    $('who').textContent = cur.name + '（' + cur.pid + '）';
+    const xy = picked[cur.pid] || [cur.lon, cur.lat];
+    $('cur').textContent = xy[1].toFixed(5) + ',' + xy[0].toFixed(5) +
+      (picked[cur.pid] ? '（已改）' : '（建库原值）');
+  }
+}
+
+function focus(pid){
+  cur = pool().find(p => p.pid === pid) || null;
+  if (cur && map && Map0) {
+    const xy = picked[cur.pid] || [cur.lon, cur.lat];
+    map.setZoomAndCenter(18, xy);
+    if (marker) map.remove(marker);
+    marker = new Map0.Marker({
+      position: xy,
+      content: '<div style="padding:2px 6px;border-radius:4px;background:#2563eb;color:#fff;'
+        + 'font:600 12px/1.4 system-ui">' + cur.name + '</div>'
+    });
+    map.add(marker);
+  }
+  render();
+}
+
+function loadSdk(key, sec){
+  return new Promise((res, rej) => {
+    if (window.AMap) return res(window.AMap);
+    if (!key) return rej(new Error('没有 Key'));
+    if (sec) window._AMapSecurityConfig = { securityJsCode: sec };
+    const s = document.createElement('script');
+    s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key);
+    s.onload = () => window.AMap ? res(window.AMap) : rej(new Error('SDK 未就绪'));
+    s.onerror = () => rej(new Error('SDK 加载失败（Key 或网络）'));
+    document.head.appendChild(s);
+    setTimeout(() => rej(new Error('SDK 超时')), 12000);
+  });
+}
+
+async function boot(key, sec){
+  try {
+    const AMap = await loadSdk(key, sec);
+    Map0 = AMap;
+    $('fallback').classList.remove('show');
+    map = new AMap.Map('mapBox', { zoom: 17, center: [121.529, 38.883], viewMode: '2D' });
+    try { map.add([new AMap.TileLayer.Satellite(), new AMap.TileLayer.RoadNet()]); } catch (e) {}
+    map.on('click', e => {
+      if (!cur) return;
+      picked[cur.pid] = [ +e.lnglat.getLng().toFixed(6), +e.lnglat.getLat().toFixed(6) ];
+      save();
+      const nx = nextTodo(cur.pid);
+      if (nx) focus(nx.pid); else render();
+    });
+    if (cur) focus(cur.pid);
+  } catch (err) {
+    $('fallback').classList.add('show');
+    $('hint').style.display = 'none';
+    console.warn(err);
+  }
+}
+
+$('loadKey').onclick = () => {
+  const k = ($('key').value || '').trim();
+  if (!k) return;
+  localStorage.setItem('coordpick:key', k);
+  $('hint').style.display = '';
+  boot(k, '');
+};
+
+$('applyManual').onclick = () => {
+  if (!cur) return alert('先在左边选一个点');
+  const parts = ($('manual').value || '').split(/[，,\s]+/).filter(Boolean).map(Number);
+  if (parts.length !== 2 || parts.some(isNaN)) return alert('要两个数字：经度,纬度');
+  // 经度一定大于 100；纬度 30~46。谁在前无所谓，按这个判据摆正。
+  const lon = parts.find(v => v > 100), lat = parts.find(v => v <= 100);
+  if (lon == null || lat == null) return alert('看不出哪个是经度');
+  picked[cur.pid] = [ +lon.toFixed(6), +lat.toFixed(6) ];
+  $('manual').value = '';
+  save();
+  const nx = nextTodo(cur.pid);
+  if (nx) focus(nx.pid); else render();
+};
+
+$('skip').onclick = () => {
+  if (!cur) return;
+  const nx = nextTodo(cur.pid);
+  if (nx) focus(nx.pid);
+};
+
+$('prev').onclick = () => {
+  const arr = pool();
+  if (!cur) return focus(arr[arr.length - 1].pid);
+  const i = arr.findIndex(p => p.pid === cur.pid);
+  focus(arr[(i - 1 + arr.length) % arr.length].pid);
+};
+
+$('export').onclick = () => {
+  const ids = Object.keys(picked);
+  if (!ids.length) return alert('还没有点任何一个');
+  const rows = [['poi_id', 'name', 'lat', 'lon']];
+  ids.forEach(pid => {
+    const p = pool().find(x => x.pid === pid);
+    rows.push([pid, p ? p.name : '', picked[pid][1], picked[pid][0]]);
+  });
+  const csv = '\ufeff' + rows.map(r => r.map(v => /[",\n]/.test(String(v))
+    ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'picked_coords.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+/* 起手：优先浏览器里存过的 Key，其次后端注入的 Key */
+(function start(){
+  // 类别下拉：按数据里真实出现的类别生成，别写死
+  const sel = $('filter');
+  const cats = Array.from(new Set(POINTS.map(p => p.category).filter(Boolean))).sort();
+  cats.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => { const nx = pool()[0]; if (nx) focus(nx.pid); else render(); };
+
+  const savedKey = localStorage.getItem('coordpick:key') || '';
+  $('key').value = savedKey || '';
+  cur = nextTodo(null);
+  render();
+  if (SEED_KEY) { $('hint').style.display = ''; boot(SEED_KEY, SEED_SEC); }
+  else if (savedKey) { boot(savedKey, ''); }
+  else { $('fallback').classList.add('show'); $('hint').style.display = 'none'; }
+})();
+</script>
+</body>
+</html>

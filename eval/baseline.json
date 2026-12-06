@@ -1,0 +1,43 @@
+{
+  "generated_at": "2026-11-08T09:55:24",
+  "scenario": "daily",
+  "case_count": 33,
+  "strategies": {
+    "date": {
+      "overall": 0.543176,
+      "travel": 79.766667,
+      "warnings": 0.212121,
+      "n": 33.0
+    },
+    "dp": {
+      "overall": 0.557785,
+      "travel": 61.784848,
+      "warnings": 0.242424,
+      "n": 33.0
+    },
+    "greedy": {
+      "overall": 0.553261,
+      "travel": 83.454545,
+      "warnings": 0.242424,
+      "n": 33.0
+    },
+    "random": {
+      "overall": 0.53177,
+      "travel": 87.145455,
+      "warnings": 0.242424,
+      "n": 33.0
+    },
+    "stub": {
+      "overall": 0.468227,
+      "travel": 63.333333,
+      "warnings": 0.393939,
+      "n": 33.0
+    },
+    "two_opt": {
+      "overall": 0.557394,
+      "travel": 63.475758,
+      "warnings": 0.242424,
+      "n": 33.0
+    }
+  }
+}

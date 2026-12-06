@@ -1,0 +1,138 @@
+# 场景：family —— 亲子带娃模式（适龄、推车、午睡、少走路）
+#
+# 带娃出门和"自己玩"是两套约束：
+#   · 到点了孩子要睡 —— 中午必须留出一段空白，不能排满；
+#   · 推车进不去的地方等于去不了 —— 母婴室/推车可达是硬信息；
+#   · 一天 2-3 个点就到顶了 —— 走太多大人孩子都崩。
+#
+# 事实来自 `data/cities/<key>/family_guide.csv`：适龄区间、推车、母婴室、
+# 建议停留上限。点位复用城市约会包（`pois_date.csv`）—— 同一个海洋馆，
+# 对情侣是"玩两小时"，对带娃是"两小时 + 母婴室 + 推车"。
+#
+# ⚠️ 顶层参数必须写在第一张 [table] 之前。
+
+name = "family"
+default_strategy = "date"
+
+# ---- 时间窗：按孩子的作息来，不早出、不晚归 ----
+day_start = "09:30"
+day_end = "17:00"
+
+# ---- 预算：一大一小一天的口径（per_person）----
+daily_budget = 300.0
+
+days = 1
+max_poi_per_day = 4
+default_top_n = 3
+default_pace = "relaxed"
+min_candidates = 4
+
+[pace_factor]
+relaxed = 1.0
+normal = 1.0
+packed = 1.0
+
+[transport_speed_kmh]
+walk = 4.0
+bike = 12.0
+bus = 18.0
+metro = 30.0
+car = 35.0
+
+[transport_cost_per_km]
+walk = 0.0
+bike = 0.0
+bus = 2.0
+metro = 3.0
+car = 0.8
+
+# 带娃能打车就打车，少走一公里是一公里
+default_mode = "car"
+
+[weights]
+satisfaction = 0.60
+cost = 0.20
+time = 0.10
+distance = 0.10
+
+[weight_presets.save]
+satisfaction = 0.45
+cost = 0.45
+time = 0.05
+distance = 0.05
+
+[weight_presets.fast]
+satisfaction = 0.45
+cost = 0.15
+time = 0.30
+distance = 0.10
+
+[weight_presets.comfort]
+satisfaction = 0.60
+cost = 0.15
+time = 0.15
+distance = 0.10
+
+[interest_alias]
+"海洋馆" = ["展馆"]
+"看鱼" = ["展馆"]
+"博物馆" = ["展馆"]
+"游乐场" = ["娱乐"]
+"玩" = ["娱乐", "户外"]
+"公园" = ["户外"]
+"海边" = ["海景"]
+"挖沙" = ["海景", "户外"]
+"室内" = ["室内"]
+"午饭" = ["餐饮"]
+"吃饭" = ["餐饮"]
+
+[data_files]
+pois = "cities/dalian/pois_date.csv"
+matrix = "cities/dalian/travel_matrix.csv"
+poi_routing = "city_pois:pois_date.csv"
+
+[meal]
+window = ["11:30", "12:30"]
+categories = ["餐饮"]
+bonus = 0.10
+cooldown_min = 180
+
+[anchor_buffer]
+"餐饮" = 10
+default = 0
+
+# ---- 亲子模式的业务数值 ----
+[mode]
+# 只排选好的那几站（上午/午餐/下午），段内不再塞点 —— 卡片与行程必须一致
+allow_extras = false
+# 孩子年龄（默认 5 岁：能走一段、需要午睡）
+default_age = 5
+# 孩子年龄的合法范围，面板据此给选项
+age_min = 0
+age_max = 14
+# 一天最多几个点（超过 3 个基本走不完）
+max_stops = 3
+# 午睡窗口：这段时间不排任何点
+nap_window = ["13:30", "15:00"]
+# 午饭锚点
+lunch_time = "12:00"
+lunch_duration_min = 90
+# 推车优先：有推车的家庭默认只看推车可达的点
+stroller_default = true
+# 每个点的停留上限（分钟），防止把"两小时"排成"四小时"
+stay_cap_min = 120
+[[mode.slots]]
+name = "上午"
+time = "09:30"
+duration_min = 90
+kind = "activity"
+[[mode.slots]]
+name = "午餐"
+time = "12:00"
+duration_min = 90
+kind = "meal"
+[[mode.slots]]
+name = "下午"
+time = "15:00"
+duration_min = 90
+kind = "activity"

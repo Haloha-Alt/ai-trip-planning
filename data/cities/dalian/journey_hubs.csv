@@ -1,0 +1,4 @@
+poi_id,name,category,lat,lon,open_time,close_time,stay_min,cost,tags,score,city,address,source,url,closed_weekdays,cost_unit,source_date,zone,tips
+DLJ01,大连周水子国际机场,机场,38.9656,121.5386,05:30,23:30,25,0,机场|交通,0.90,dalian,甘井子区迎客路,seed,,,per_person,,机场,提前 2 小时到；地铁 2 号线直达市区
+DLJ02,大连站,车站,38.9216,121.6389,05:00,23:59,15,0,车站|交通,0.82,dalian,中山区长江路,seed,,,per_person,,青泥洼桥,离青泥洼桥最近；返程提前 1 小时到站
+DLJ03,大连北站,车站,39.0150,121.5960,05:30,23:00,20,0,车站|交通,0.78,dalian,甘井子区华北路,seed,,,per_person,,北部,高铁多在这里到发；地铁 1 号线进城约 30 分钟

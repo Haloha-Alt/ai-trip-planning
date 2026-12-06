@@ -1,0 +1,9 @@
+{
+  "_note": "4 人 group 口径预算换算",
+  "request": {
+    "daily_budget": 200,
+    "travelers": 4,
+    "budget_basis": "group",
+    "top_n": 4
+  }
+}

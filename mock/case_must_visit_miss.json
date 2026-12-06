@@ -1,0 +1,9 @@
+{
+  "_note": "必去点写错：必须报 MUST_VISIT_MISS 而不是静默忽略",
+  "request": {
+    "must_visit": [
+      "不存在的地点XYZ"
+    ],
+    "top_n": 3
+  }
+}

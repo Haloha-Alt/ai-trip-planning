@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>描楼工具 · 校园 3D 沙盘</title>
+<link rel="stylesheet" href="campus3d.css">
+<style>
+  .app { flex-direction: row; }
+  .side {
+    width: 320px; flex: 0 0 320px; background: var(--card); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0; overflow: auto;
+  }
+  .side header { padding: 14px 15px 10px; border-bottom: 1px solid var(--line); }
+  .side header b { display: block; font-family: var(--serif); font-size: 17px; }
+  .side header span { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+  .side .body { padding: 12px 15px 20px; }
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  .tools .btn { justify-content: center; padding: 7px 8px; font-size: 12px; }
+  .tools .btn.wide { grid-column: 1 / -1; }
+  .grp { border-top: 1px dashed var(--line); padding-top: 11px; margin-top: 12px; }
+  .grp > h5 {
+    margin: 0 0 8px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--sub); font-weight: 700;
+  }
+  label.row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12.5px; }
+  label.row > span { width: 62px; flex: 0 0 62px; color: var(--sub); }
+  label.row input[type="text"], label.row input[type="number"], label.row select {
+    flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px;
+    font: inherit; font-size: 12.5px; background: #fff; color: var(--ink);
+  }
+  label.row input[type="range"] { flex: 1; }
+  .work { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
+  .stage2 { position: relative; flex: 1; min-height: 0; }
+  #map2d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .mapinfo {
+    position: absolute; left: 12px; bottom: 12px; background: rgba(255,253,249,.94);
+    border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px;
+    font: 500 11.5px/1.7 var(--mono); color: var(--sub); pointer-events: none;
+  }
+  .maptip {
+    position: absolute; left: 50%; top: 12px; transform: translateX(-50%);
+    background: rgba(27,25,21,.82); color: #fff; padding: 6px 12px; border-radius: 20px;
+    font-size: 12px; pointer-events: none; white-space: nowrap;
+  }
+  .preview {
+    flex: 0 0 260px; border-top: 1px solid var(--line); background: var(--card-2);
+    position: relative; padding: 8px 10px 6px;
+  }
+  .preview h5 {
+    margin: 0 0 6px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--sub); font-weight: 700;
+  }
+  #preview3d { width: 100%; height: 190px; display: block; border-radius: 9px; border: 1px solid var(--line); background: #eef2f2; }
+  .refstrip { display: flex; gap: 5px; overflow-x: auto; padding: 2px 0 6px; margin-bottom: 6px; }
+  .refstrip .hintline { white-space: nowrap; }
+  .refthumb {
+    position: relative; flex: 0 0 46px; height: 74px; padding: 0; border: 2px solid var(--line);
+    border-radius: 7px; overflow: hidden; background: #fff; cursor: pointer;
+  }
+  .refthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .refthumb i {
+    position: absolute; left: 2px; bottom: 1px; font: 700 9px/1 ui-monospace,monospace; color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,.8);
+  }
+  .refthumb.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .kbd { font: 11px/1.6 var(--mono); color: var(--sub); }
+  .hintline { font-size: 12px; color: var(--sub); line-height: 1.65; }
+  .hintline b { color: var(--ink); }
+  @media (max-width: 900px) {
+    .app { flex-direction: column; }
+    .side { width: auto; flex: 0 0 auto; max-height: 46vh; border-right: 0; border-bottom: 1px solid var(--line); }
+    .preview { flex: 0 0 180px; }
+    #preview3d { height: 120px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header>
+      <b>描楼工具</b>
+      <span>对着截图点轮廓 → 实时 3D → 导出 JSON</span>
+    </header>
+    <div class="body">
+      <div class="tools">
+        <button class="btn" id="btnSelect" aria-pressed="true">选择 / 拖动</button>
+        <button class="btn" id="btnRect">加一栋（方块）</button>
+        <button class="btn" id="btnPoly">画多边形</button>
+        <button class="btn" id="btnDelete">删除这栋</button>
+        <button class="btn" id="btnRotL">逆时针 15°</button>
+        <button class="btn" id="btnRotR">顺时针 15°</button>
+        <button class="btn" id="btnBigger">放大 10%</button>
+        <button class="btn" id="btnSmaller">缩小 10%</button>
+        <button class="btn wide" id="btnUndo">撤销（Ctrl+Z）</button>
+      </div>
+
+      <div class="grp">
+        <h5>这栋楼</h5>
+        <label class="row"><span>名字</span><input type="text" id="fName" placeholder="比如 第三食堂"></label>
+        <label class="row"><span>类型</span>
+          <select id="fCat">
+            <option value="teaching">教学</option>
+            <option value="library">图书馆</option>
+            <option value="canteen">食堂</option>
+            <option value="dorm">宿舍</option>
+            <option value="gym">体育馆</option>
+            <option value="activity">活动中心</option>
+            <option value="medical">医疗</option>
+            <option value="museum">展馆</option>
+            <option value="service">生活服务</option>
+            <option value="main">主楼</option>
+            <option value="gate">校门</option>
+          </select>
+        </label>
+        <label class="row"><span>层数</span><input type="number" id="fFloors" min="1" max="30" step="1" value="4"></label>
+        <label class="row"><span>POI 编号</span><input type="text" id="fPoi" placeholder="DL007（可留空）"></label>
+        <label class="row"><span>备注</span><input type="text" id="fNote" placeholder="来源 / 存疑的地方"></label>
+      </div>
+
+      <div class="grp">
+        <h5>底图（对着卫星图 / 校方 3D 截图描）</h5>
+        <p class="hintline">把高德卫星图或校方「校园地图服务系统」的截图拖进画布，调透明度和缩放对齐，再沿着屋顶点。</p>
+        <div id="refStrip" class="refstrip"></div>
+        <label class="row"><span>透明度</span><input type="range" id="bgOpacity" min="0" max="100" value="55"></label>
+        <label class="row"><span>缩放</span><input type="range" id="bgScale" min="30" max="300" value="100"></label>
+        <label class="row"><span>旋转</span><input type="range" id="bgRot" min="-180" max="180" value="0"></label>
+        <label class="row"><span>底图</span>
+          <input type="file" id="bgFile" accept="image/*" style="flex:1;min-width:0;font-size:11px">
+        </label>
+        <label class="row"><input type="checkbox" id="bgLock" style="flex:0 0 auto"> <span style="width:auto;flex:1">锁定底图（免得误拖）</span></label>
+      </div>
+
+      <div class="grp">
+        <h5>文件</h5>
+        <div class="tools" style="grid-template-columns:1fr 1fr">
+          <button class="btn" id="btnExport">导出 JSON</button>
+          <button class="btn" id="btnGeo">导出 GeoJSON</button>
+          <button class="btn wide" id="btnImport">导入 JSON…</button>
+          <button class="btn wide" id="btnReset">恢复成默认数据</button>
+        </div>
+        <input type="file" id="fileImport" accept=".json,application/json" hidden>
+        <p class="hintline" style="margin-top:8px">
+          导出后覆盖 <code>data/cities/dalian/campus3d.json</code>，再跑
+          <code>python tools/campus3d_to_web.py</code>，3D 页面就会用你描的轮廓。
+          也可以只交这份 JSON —— 它是自解释的。
+        </p>
+      </div>
+
+      <div class="grp">
+        <h5>快捷键</h5>
+        <p class="kbd">拖动 = 平移 · 滚轮 = 缩放 · 点楼 = 选中<br>
+          Delete = 删掉 · Ctrl+Z / Ctrl+Shift+Z = 撤销 / 重做<br>
+          Enter = 结束多边形 · Esc = 取消当前操作</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <div class="stage2">
+      <canvas id="map2d"></canvas>
+      <div class="mapinfo" id="mapInfo">—</div>
+      <div class="maptip" id="mapTip" style="display:none"></div>
+    </div>
+    <div class="preview">
+      <h5>实时 3D 预览（拖一下能转）</h5>
+      <canvas id="preview3d"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="campus3d-data.js"></script>
+<script src="refs/refs.js"></script>
+<script src="campus3d.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

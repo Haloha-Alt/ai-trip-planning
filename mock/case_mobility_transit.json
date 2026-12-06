@@ -1,0 +1,7 @@
+{
+  "_note": "公共交通：在途时间按 transit 估算",
+  "request": {
+    "mobility": "transit",
+    "top_n": 4
+  }
+}

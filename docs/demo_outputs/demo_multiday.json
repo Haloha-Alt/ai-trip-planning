@@ -1,0 +1,519 @@
+{
+  "_note": "主线B：两日行程，每天 3 站。讲地图两色、时间轴两天两条。",
+  "_how": "api.routes.dispatch POST /api/plan，realtime=false",
+  "request_body": {
+    "query": "两天，每天三个地方，上午自习中午吃饭",
+    "overrides": {
+      "days": 2,
+      "top_n": 3,
+      "pace": "normal"
+    },
+    "scenario": "daily",
+    "strategy": "stub",
+    "narrate": true
+  },
+  "response": {
+    "ok": true,
+    "plan": {
+      "contract": "v1",
+      "strategy": "stub",
+      "scenario": "daily",
+      "generated_at": "2026-11-23T14:40:24",
+      "city": "dalian",
+      "request": {
+        "city": "dalian",
+        "days": 2,
+        "start_time": "07:00",
+        "end_time": "22:00",
+        "daily_budget": 60.0,
+        "interests": [
+          "吃饭",
+          "自习",
+          "食堂",
+          "餐饮",
+          "图书馆"
+        ],
+        "avoid": [],
+        "pace": "normal",
+        "start_poi_id": null,
+        "top_n": 3,
+        "raw_query": "两天，每天三个地方，上午自习中午吃饭",
+        "origin": "",
+        "date": "",
+        "travelers": 1,
+        "budget_basis": "per_person",
+        "must_visit": [],
+        "mobility": "walk",
+        "seed": null,
+        "deadline": "",
+        "waypoints": [],
+        "profile": "",
+        "zone": "",
+        "anchors": [],
+        "return_to": "",
+        "exclude_poi_ids": []
+      },
+      "days": [
+        {
+          "day_index": 1,
+          "date": "",
+          "weather": "",
+          "theme": "图书馆 · 食堂",
+          "total_cost": 12.0,
+          "total_stay_min": 280,
+          "total_travel_min": 29.9,
+          "total_distance_km": 2.24,
+          "task_min": 15,
+          "items": [
+            {
+              "seq": 1,
+              "poi_id": "DL003",
+              "name": "伯川图书馆",
+              "category": "图书馆",
+              "address": "凌水主校区西部",
+              "lat": 38.877956,
+              "lon": 121.528162,
+              "arrive": "07:30",
+              "leave": "09:30",
+              "stay_min": 120,
+              "cost": 0.0,
+              "transport": {
+                "mode": "start",
+                "minutes": 0.0,
+                "distance_km": 0.0,
+                "cost": 0.0
+              },
+              "reason": "命中兴趣：图书馆、自习；到早了等开门 30 分钟",
+              "tips": "建议停留 120 分钟，免费，命中兴趣：图书馆、自习；到早了等开门 30 分钟。",
+              "flags": [
+                "wait_open"
+              ],
+              "url": "",
+              "wait_min": 30,
+              "tasks": [
+                {
+                  "task_id": "T005",
+                  "name": "冥想呼吸放松",
+                  "duration_min": 5,
+                  "consumes": "none",
+                  "desc": "闭眼数呼吸，适合排队时的微休息"
+                }
+              ],
+              "source": "osm",
+              "source_date": "2026-11-08",
+              "verified": true,
+              "late_min": 0,
+              "links": [
+                {
+                  "kind": "bilibili",
+                  "label": "B站",
+                  "url": "https://search.bilibili.com/all?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E4%BC%AF%E5%B7%9D%E5%9B%BE%E4%B9%A6%E9%A6%86"
+                },
+                {
+                  "kind": "douyin",
+                  "label": "抖音",
+                  "url": "https://www.douyin.com/search/%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E4%BC%AF%E5%B7%9D%E5%9B%BE%E4%B9%A6%E9%A6%86"
+                },
+                {
+                  "kind": "xiaohongshu",
+                  "label": "小红书",
+                  "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E4%BC%AF%E5%B7%9D%E5%9B%BE%E4%B9%A6%E9%A6%86&source=web_search_result_notes"
+                }
+              ]
+            },
+            {
+              "seq": 2,
+              "poi_id": "DL004",
+              "name": "令希图书馆",
+              "category": "图书馆",
+              "address": "凌水主校区北部",
+              "lat": 38.884055,
+              "lon": 121.517186,
+              "arrive": "09:46",
+              "leave": "11:46",
+              "stay_min": 120,
+              "cost": 0.0,
+              "transport": {
+                "mode": "walk",
+                "minutes": 15.6,
+                "distance_km": 1.167,
+                "cost": 0.0
+              },
+              "reason": "命中兴趣：图书馆、自习",
+              "tips": "建议停留 120 分钟，免费，命中兴趣：图书馆、自习，从上一站 walk 约 16 分钟。",
+              "flags": [],
+              "url": "",
+              "wait_min": 0,
+              "tasks": [
+                {
+                  "task_id": "T004",
+                  "name": "听今日新闻简报",
+                  "duration_min": 10,
+                  "consumes": "ears-only",
+                  "desc": "新闻音频简报，短移动片刚好够一集"
+                }
+              ],
+              "source": "osm",
+              "source_date": "2026-11-08",
+              "verified": true,
+              "late_min": 0,
+              "links": [
+                {
+                  "kind": "bilibili",
+                  "label": "B站",
+                  "url": "https://search.bilibili.com/all?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E4%BB%A4%E5%B8%8C%E5%9B%BE%E4%B9%A6%E9%A6%86"
+                },
+                {
+                  "kind": "douyin",
+                  "label": "抖音",
+                  "url": "https://www.douyin.com/search/%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E4%BB%A4%E5%B8%8C%E5%9B%BE%E4%B9%A6%E9%A6%86"
+                },
+                {
+                  "kind": "xiaohongshu",
+                  "label": "小红书",
+                  "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E4%BB%A4%E5%B8%8C%E5%9B%BE%E4%B9%A6%E9%A6%86&source=web_search_result_notes"
+                }
+              ]
+            },
+            {
+              "seq": 3,
+              "poi_id": "DL007",
+              "name": "第一食堂",
+              "category": "食堂",
+              "address": "凌水主校区中部",
+              "lat": 38.8832,
+              "lon": 121.5295,
+              "arrive": "12:00",
+              "leave": "12:40",
+              "stay_min": 40,
+              "cost": 12.0,
+              "transport": {
+                "mode": "walk",
+                "minutes": 14.3,
+                "distance_km": 1.07,
+                "cost": 0.0
+              },
+              "reason": "命中兴趣：食堂、餐饮",
+              "tips": "建议停留 40 分钟，人均 12 元，命中兴趣：食堂、餐饮，从上一站 walk 约 14 分钟。",
+              "flags": [],
+              "url": "",
+              "wait_min": 0,
+              "tasks": [],
+              "source": "seed",
+              "source_date": "",
+              "verified": false,
+              "late_min": 0,
+              "links": [
+                {
+                  "kind": "bilibili",
+                  "label": "B站",
+                  "url": "https://search.bilibili.com/all?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%B8%80%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "douyin",
+                  "label": "抖音",
+                  "url": "https://www.douyin.com/search/%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%B8%80%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "xiaohongshu",
+                  "label": "小红书",
+                  "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%B8%80%E9%A3%9F%E5%A0%82&source=web_search_result_notes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day_index": 2,
+          "date": "",
+          "weather": "",
+          "theme": "食堂",
+          "total_cost": 33.0,
+          "total_stay_min": 120,
+          "total_travel_min": 7.6,
+          "total_distance_km": 0.57,
+          "task_min": 0,
+          "items": [
+            {
+              "seq": 1,
+              "poi_id": "DL008",
+              "name": "第二食堂",
+              "category": "食堂",
+              "address": "西山生活区",
+              "lat": 38.8826,
+              "lon": 121.5305,
+              "arrive": "07:00",
+              "leave": "07:40",
+              "stay_min": 40,
+              "cost": 12.0,
+              "transport": {
+                "mode": "start",
+                "minutes": 0.0,
+                "distance_km": 0.0,
+                "cost": 0.0
+              },
+              "reason": "命中兴趣：食堂、餐饮",
+              "tips": "建议停留 40 分钟，人均 12 元，命中兴趣：食堂、餐饮。",
+              "flags": [],
+              "url": "",
+              "wait_min": 0,
+              "tasks": [],
+              "source": "seed",
+              "source_date": "",
+              "verified": false,
+              "late_min": 0,
+              "links": [
+                {
+                  "kind": "bilibili",
+                  "label": "B站",
+                  "url": "https://search.bilibili.com/all?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%BA%8C%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "douyin",
+                  "label": "抖音",
+                  "url": "https://www.douyin.com/search/%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%BA%8C%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "xiaohongshu",
+                  "label": "小红书",
+                  "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%BA%8C%E9%A3%9F%E5%A0%82&source=web_search_result_notes"
+                }
+              ]
+            },
+            {
+              "seq": 2,
+              "poi_id": "DL009",
+              "name": "第三食堂",
+              "category": "食堂",
+              "address": "凌水主校区西部",
+              "lat": 38.8851,
+              "lon": 121.5289,
+              "arrive": "07:44",
+              "leave": "08:24",
+              "stay_min": 40,
+              "cost": 10.0,
+              "transport": {
+                "mode": "walk",
+                "minutes": 4.1,
+                "distance_km": 0.311,
+                "cost": 0.0
+              },
+              "reason": "命中兴趣：食堂、餐饮",
+              "tips": "建议停留 40 分钟，人均 10 元，命中兴趣：食堂、餐饮，从上一站 walk 约 4 分钟。",
+              "flags": [],
+              "url": "",
+              "wait_min": 0,
+              "tasks": [],
+              "source": "seed",
+              "source_date": "",
+              "verified": false,
+              "late_min": 0,
+              "links": [
+                {
+                  "kind": "bilibili",
+                  "label": "B站",
+                  "url": "https://search.bilibili.com/all?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%B8%89%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "douyin",
+                  "label": "抖音",
+                  "url": "https://www.douyin.com/search/%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%B8%89%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "xiaohongshu",
+                  "label": "小红书",
+                  "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E4%B8%89%E9%A3%9F%E5%A0%82&source=web_search_result_notes"
+                }
+              ]
+            },
+            {
+              "seq": 3,
+              "poi_id": "DL046",
+              "name": "第四食堂",
+              "category": "食堂",
+              "address": "北山生活区",
+              "lat": 38.8874,
+              "lon": 121.5296,
+              "arrive": "08:28",
+              "leave": "09:08",
+              "stay_min": 40,
+              "cost": 11.0,
+              "transport": {
+                "mode": "walk",
+                "minutes": 3.5,
+                "distance_km": 0.263,
+                "cost": 0.0
+              },
+              "reason": "命中兴趣：食堂、餐饮",
+              "tips": "建议停留 40 分钟，人均 11 元，命中兴趣：食堂、餐饮，从上一站 walk 约 4 分钟。",
+              "flags": [],
+              "url": "",
+              "wait_min": 0,
+              "tasks": [],
+              "source": "seed",
+              "source_date": "",
+              "verified": false,
+              "late_min": 0,
+              "links": [
+                {
+                  "kind": "bilibili",
+                  "label": "B站",
+                  "url": "https://search.bilibili.com/all?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E5%9B%9B%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "douyin",
+                  "label": "抖音",
+                  "url": "https://www.douyin.com/search/%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E5%9B%9B%E9%A3%9F%E5%A0%82"
+                },
+                {
+                  "kind": "xiaohongshu",
+                  "label": "小红书",
+                  "url": "https://www.xiaohongshu.com/search_result?keyword=%E5%A4%A7%E8%BF%9E%E7%90%86%E5%B7%A5%E5%A4%A7%E5%AD%A6%20%E7%AC%AC%E5%9B%9B%E9%A3%9F%E5%A0%82&source=web_search_result_notes"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [
+        "[narrate] 未启用大模型（缺 LLM_API_KEY），直接用规则结果"
+      ],
+      "metrics": {
+        "satisfaction": 0.5,
+        "cost": 0.625,
+        "time": 0.2222,
+        "distance": 0.9143,
+        "feasibility": 1.0,
+        "overall": 0.5171
+      },
+      "meta": {
+        "data": {
+          "matrix_edges": 693,
+          "matrix_modes": [
+            "walk"
+          ],
+          "matrix_source": "amap",
+          "city": "dalian"
+        },
+        "weights": {
+          "satisfaction": 0.45,
+          "cost": 0.25,
+          "time": 0.2,
+          "distance": 0.1
+        },
+        "pending": [
+          "第一食堂（食堂，per_person）",
+          "第三食堂（食堂，per_person）",
+          "第二食堂（食堂，per_person）",
+          "第四食堂（食堂，per_person）"
+        ],
+        "task_usage": {
+          "filled_min": 15,
+          "total_min": 468,
+          "usage": 0.0321,
+          "tasks_available": 5
+        },
+        "narrative": {
+          "summary": "2 天 6 站，总花费 45 元，满意度 0.50、可行性 1.00，总分 0.5171。",
+          "days": [
+            {
+              "day": 1,
+              "theme": "图书馆 · 食堂",
+              "note": "07:30 出发，12:40 收尾，共 3 站，停留 280 分钟、在途 30 分钟，花费 12 元。"
+            },
+            {
+              "day": 2,
+              "theme": "食堂",
+              "note": "07:00 出发，09:08 收尾，共 3 站，停留 120 分钟、在途 8 分钟，花费 33 元。"
+            }
+          ]
+        },
+        "trace": {
+          "router_mode": "off",
+          "calls": []
+        }
+      },
+      "realtime": {},
+      "links": {
+        "entry": [
+          {
+            "kind": "entry",
+            "label": "网页端 · 校外人员和车辆入校系统",
+            "url": "https://vehall.dlut.edu.cn/fpv/beforeLogin",
+            "note": "适合在电脑前一次性填完；与 i大工「访客模式」是同一套系统"
+          }
+        ],
+        "guide": "/guide.html?city=dalian"
+      }
+    },
+    "map": [
+      {
+        "day": 1,
+        "seq": 1,
+        "name": "伯川图书馆",
+        "lat": 38.877956,
+        "lon": 121.528162,
+        "arrive": "07:30",
+        "category": "图书馆",
+        "source": "osm",
+        "verified": true
+      },
+      {
+        "day": 1,
+        "seq": 2,
+        "name": "令希图书馆",
+        "lat": 38.884055,
+        "lon": 121.517186,
+        "arrive": "09:46",
+        "category": "图书馆",
+        "source": "osm",
+        "verified": true
+      },
+      {
+        "day": 1,
+        "seq": 3,
+        "name": "第一食堂",
+        "lat": 38.8832,
+        "lon": 121.5295,
+        "arrive": "12:00",
+        "category": "食堂",
+        "source": "seed",
+        "verified": false
+      },
+      {
+        "day": 2,
+        "seq": 1,
+        "name": "第二食堂",
+        "lat": 38.8826,
+        "lon": 121.5305,
+        "arrive": "07:00",
+        "category": "食堂",
+        "source": "seed",
+        "verified": false
+      },
+      {
+        "day": 2,
+        "seq": 2,
+        "name": "第三食堂",
+        "lat": 38.8851,
+        "lon": 121.5289,
+        "arrive": "07:44",
+        "category": "食堂",
+        "source": "seed",
+        "verified": false
+      },
+      {
+        "day": 2,
+        "seq": 3,
+        "name": "第四食堂",
+        "lat": 38.8874,
+        "lon": 121.5296,
+        "arrive": "08:28",
+        "category": "食堂",
+        "source": "seed",
+        "verified": false
+      }
+    ],
+    "session_id": "3acf970f14df"
+  }
+}

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导览须知 · AI 出行与规划</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --sub:#68727f; --line:#e3e7ec;
+  --accent:#2f6feb; --soft:#eaf1ff; --warn:#b26a00; --warnbg:#fff5e2;
+  --ok:#197a4b; --okbg:#e9f7ef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:16px}
+.topbar h1{font-size:19px;margin:0;flex:1}
+.topbar .back{font-size:13px}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input{font:inherit}
+select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--ink);min-width:230px}
+button{border:1px solid var(--line);border-radius:8px;padding:7px 13px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover{filter:brightness(.97)}
+.howto{background:var(--soft);border:1px solid #cfe0ff;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#2b4c86}
+.howto b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 260px;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.card h3{font-size:14px;margin:14px 0 6px}
+.muted{color:var(--sub)}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+.banner.city{background:var(--warnbg);border:1px solid #f0d6a4;color:#7a4a00}
+.banner.special{background:#fff0ec;border:1px solid #f2c4b8;color:#9a3412}
+.banner.ok{background:var(--okbg);border:1px solid #bfe6cf;color:var(--ok)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:8px 0}
+.kv b{color:var(--sub);font-weight:600}
+ul{margin:6px 0 6px 18px;padding:0}
+li{margin:3px 0}
+.chan{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:10px 0}
+.chan b{display:block}
+/* v4.5：可点链接（官方入口 / 三平台搜索直达） */
+.lnks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lnk{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--sub);text-decoration:none}
+.lnk:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.lnk.entry,.lnk.detail{border-color:var(--accent);color:var(--accent);background:var(--soft);font-weight:600}
+.lnk.bilibili{color:#d9537f;border-color:#f3c6d6}
+.lnk.douyin{color:var(--ink);border-color:#d5d9e0}
+.lnk.xiaohongshu{color:#e23a3a;border-color:#f4caca}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;background:#fafbfc}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;background:var(--soft);color:var(--accent)}
+.src{font-size:12.5px;color:var(--sub);border-bottom:1px dashed var(--line);padding:6px 0}
+.src:last-child{border:0}
+.avail-item{display:block;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}
+.avail-item:hover{background:var(--soft)}
+.avail-item.no{color:var(--sub)}
+.avail-item .tag{float:right;font-size:11px}
+.avail-group{font-size:12px;color:var(--sub);margin:12px 0 4px;letter-spacing:.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:26px;text-align:center;color:var(--sub)}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:12px}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11161d;--card:#1a212b;--ink:#e6ebf2;--sub:#94a1b2;--line:#2a3441;
+    --accent:#6ea0ff;--soft:#1e2b40;--warnbg:#332713;--okbg:#123024}
+  .banner.city{border-color:#5c461f;color:#e8bf7c}.banner.special{background:#3a1f1a;border-color:#6b362c;color:#f3b8a8}
+  th{background:#202833}code{background:#252e3a}.howto{color:#9dc0ff;border-color:#2d4a7d}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" href="/">← 返回主站</a>
+    <h1>📋 导览须知</h1>
+    <div class="pick">
+      <select id="citySel" title="选择目的地"></select>
+      <button id="refresh" type="button">刷新</button>
+      <a class="back" href="/features.html" title="校外预约入口与景点三平台直达">🧩 其他功能</a>
+    </div>
+  </div>
+
+  <div class="howto">
+    <b>怎么调出这一页：</b>① 主站顶栏点「📋 导览须知」；② 生成访客行程后，详细行程里的
+    「访客速览简报」下方点「查看完整导览须知」；③ 直接打开
+    <code>/guide.html?city=pku</code>。<b>不需要先生成行程</b>，选好学校就能看。
+  </div>
+
+  <div class="grid">
+    <div>
+      <div id="status"></div>
+      <div id="content"><div class="card empty">正在读取事实层…</div></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>全部目的地</h2>
+        <div id="avail">加载中…</div>
+        <p class="muted" style="font-size:12px;margin-top:12px">
+          事实层文件：<code>data/campuses/&lt;key&gt;/visitor_guide.json</code> 或
+          <code>data/cities/&lt;key&gt;/visitor_guide.json</code>。<br>
+          每条带来源与查阅日期；没建文件的地方如实标「未配置」，绝不拿别的学校数据顶上。
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const AVAIL = [];
+let CURRENT = '';
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function lsGet(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function withCode(p){
+  const c = lsGet('trip_code');
+  return c ? (p + (p.indexOf('?')>=0?'&':'?') + 'code=' + encodeURIComponent(c)) : p;
+}
+async function getJSON(p, retried){
+  const r = await fetch(withCode(p));
+  if(r.status === 401 && !retried){
+    const v = prompt('这个站点开了访问口令，请输入（向站长要）：');
+    if(v && v.trim()){ lsSet('trip_code', v.trim()); return getJSON(p, true); }
+  }
+  return r.json();
+}
+function list(x, cls){
+  x = (x || []).filter(v => String(v||'').trim());
+  if(!x.length) return '';
+  return '<ul' + (cls ? ' class="'+cls+'"' : '') + '>'
+    + x.map(v => '<li>' + esc(v) + '</li>').join('') + '</ul>';
+}
+function kv(rows){
+  const body = rows.filter(r => r[1]).map(r =>
+    '<b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span>').join('');
+  return body ? '<div class="kv">' + body + '</div>' : '';
+}
+/* v4.5：链接按钮。服务端已在入口/点位上算好 url，这里只负责画，不再拼关键词。 */
+function linksHtml(links){
+  if(!links || !links.length) return '';
+  return '<div class="lnks">' + links.map(l =>
+    '<a class="lnk ' + esc(l.kind||'') + '" href="' + esc(l.url||'') + '"'
+    + ' target="_blank" rel="noopener noreferrer">' + esc(l.label||'链接') + '</a>').join('') + '</div>';
+}
+
+function renderAvailable(){
+  const box = $('avail');
+  const campus = AVAIL.filter(a => a.kind === 'campus');
+  const city = AVAIL.filter(a => a.kind === 'city');
+  const one = a => '<a class="avail-item' + (a.has_guide ? '' : ' no') + '" href="?city='
+    + encodeURIComponent(a.key) + '">' + esc(a.name)
+    + '<span class="tag">' + (a.has_guide ? esc(a.updated || '已配置') : '未配置') + '</span></a>';
+  box.innerHTML = '<div class="avail-group">高校 · 入校须知</div>'
+    + campus.map(one).join('')
+    + '<div class="avail-group">城市 · 通用导览</div>'
+    + city.map(one).join('');
+}
+
+function renderGuide(g, key){
+  const isCity = g.guide_kind === 'city';
+  let h = '';
+
+  if(isCity){
+    h += '<div class="banner city">⚠️ 本页是<b>城市出行通用提示，不是官方公告</b>。'
+       + '城市公共空间没有「入校预约」概念；景点开放时间、票价、预约要求一律以当日官方渠道为准。'
+       + '本项目只核实了点位坐标与步行路网，未核实本页任何营业信息。</div>';
+  }else{
+    h += '<div class="banner ok">✅ 校区事实层 · 每条均可核查（带来源与查阅日期）。'
+       + '模型只负责组织语言，不产生这里的任何事实。</div>';
+  }
+  if(g.special_plan && g.planning_note){
+    h += '<div class="banner special">⚠️ <b>这所学校的行程结构特殊</b>：'
+       + esc(g.planning_note) + '</div>';
+  }
+
+  h += '<div class="card"><h2>' + esc(g.campus || key) + '</h2>'
+     + kv([['地址', g.address], ['事实层更新', g.updated],
+           ['政策提示', g.policy_note]])
+     + '</div>';
+
+  /* ① 入校 / 到达 */
+  const e = g.entry || {};
+  h += '<div class="card"><h2>① ' + (isCity ? '到达方式与通用提示' : '入校预约与到校动作') + '</h2>';
+  if(!isCity) h += '<p><b>是否需要预约：' + (e.need_booking ? '需要' : '多数时段免预约，仍须核对当日公告') + '</b></p>';
+  (e.channels || []).forEach((c,i) => {
+    h += '<div class="chan"><b>' + (i+1) + '. ' + esc(c.name) + '</b>'
+       + esc(c.how) + (c.note ? '<div class="muted">' + esc(c.note) + '</div>' : '')
+       + (c.url ? linksHtml([{kind:'entry', label:'打开入口 →', url:c.url}]) : '')
+       + '</div>';
+  });
+  if((e.requires||[]).length) h += '<h3>要准备的材料</h3>' + list(e.requires);
+  h += kv([['审批', e.approval], ['提前量', e.lead_time], ['到校动作', e.on_arrival]]);
+  const v = e.vehicle || {};
+  if(v.rule) h += '<h3>车辆</h3><p>' + esc(v.rule)
+    + (v.advice ? ' <span class="muted">（' + esc(v.advice) + '）</span>' : '') + '</p>';
+  if((e.transit||[]).length) h += '<h3>怎么到</h3>' + list(e.transit);
+  h += '</div>';
+
+  /* ② 点位 */
+  const spots = g.spots || [];
+  if(spots.length){
+    h += '<div class="card"><h2>② 点位看什么</h2><table><thead><tr>'
+       + '<th style="width:22%">点位</th><th>看什么 / 为什么</th>'
+       + '<th style="width:26%">开放 / 预约 / 待确认</th></tr></thead><tbody>';
+    spots.forEach(s => {
+      const meta = [s.open, s.booking, s.tel, s.location,
+                    s.duration_min ? ('约 ' + s.duration_min + ' 分钟') : '', s.verify]
+                   .filter(Boolean).join(' · ');
+      h += '<tr><td><b>' + esc(s.name || s.poi_hint) + '</b>'
+         + linksHtml(s.links) + '</td><td>' + esc(s.why || '')
+         + '</td><td class="muted">' + esc(meta) + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+
+  /* ③ 注意事项 */
+  if((g.notes||[]).length) h += '<div class="card"><h2>③ 注意事项</h2>' + list(g.notes) + '</div>';
+
+  /* ④ 出发前请确认 */
+  if((g.pending_checks||[]).length)
+    h += '<div class="card"><h2>④ 出发前请确认（这些还没核实）</h2>'
+       + list(g.pending_checks) + '</div>';
+
+  /* ⑤ 来源 */
+  if((g.sources||[]).length){
+    h += '<div class="card"><h2>⑤ 事实来源与查阅日期</h2>';
+    g.sources.forEach(s => {
+      const u = s.url || '';
+      h += '<div class="src"><b>' + esc(s.fact) + '</b><br>'
+         + '来源：' + (/^https?:\/\//.test(u)
+            ? '<a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">'
+              + esc(u) + '</a>'
+            : esc(u))
+         + '　·　' + esc(s.date) + '</div>';
+    });
+    h += '</div>';
+  }
+
+  /* ⑥ 生活提示 */
+  if((g.life_tips||[]).length){
+    h += '<div class="card"><h2>⑥ 校园 / 城市生活提示</h2>';
+    g.life_tips.forEach(t => {
+      h += '<p><span class="pill">' + (isCity ? '通用提示' : '提示') + '</span> '
+         + esc(t.tip) + '<br><span class="muted">' + esc(t.source) + '</span></p>';
+    });
+    h += '</div>';
+  }
+
+  /* 动作 */
+  const sc = isCity ? 'date' : 'visit';
+  const sc2 = isCity ? 'daily' : 'daily';
+  h += '<div class="card"><h2>用这个目的地生成行程</h2>'
+     + '<div class="actions">'
+     + '<a href="/?city=' + encodeURIComponent(key) + '&scenario=' + sc
+     + '"><button class="primary" type="button">'
+     + (isCity ? '💞 生成城市约会行程' : '🎫 生成访客参观行程') + '</button></a>'
+     + '<a href="/?city=' + encodeURIComponent(key) + '&scenario=' + sc2
+     + '"><button type="button">🏫 生成日常/校园行程</button></a>'
+     + '<a href="/agent-chat.html"><button type="button">💬 直接和 AI 说需求</button></a>'
+     + '</div><p class="muted" style="font-size:12px;margin-top:8px">'
+     + '跳回主站会自动带上这个目的地与场景，不用再手动选一遍。</p></div>';
+
+  return h;
+}
+
+async function show(key){
+  CURRENT = key;
+  $('content').innerHTML = '<div class="card empty">正在读取 ' + esc(key) + ' 的事实层…</div>';
+  $('status').innerHTML = '';
+  let out;
+  try { out = await getJSON('/api/guide?city=' + encodeURIComponent(key)); }
+  catch(err){ $('content').innerHTML = '<div class="card empty">读取失败：' + esc(err) + '</div>'; return; }
+  const g = out.guide || {};
+  if(!g || !Object.keys(g).length){
+    $('content').innerHTML = '<div class="card empty"><b>' + esc(key)
+      + ' 暂未配置导览须知</b><br><span class="muted">'
+      + esc(out.reason || '') + '<br>项目铁律：宁缺毋假，不会拿别的学校数据顶上。'
+      + '补齐方法见 docs/23-C9高校访客参观指南/。</span></div>';
+    return;
+  }
+  $('content').innerHTML = renderGuide(g, key);
+  const sel = $('citySel');
+  if(sel.value !== key) sel.value = key;
+  try{ history.replaceState(null, '', '?city=' + encodeURIComponent(key)); }catch(e){}
+}
+
+async function init(){
+  /* 口令也可以直接写在分享链接里 */
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.get('code')) lsSet('trip_code', q.get('code'));
+  }catch(e){}
+  let out;
+  try { out = await getJSON('/api/guide'); }
+  catch(err){ $('content').innerHTML = '<div class="card empty">读取失败：' + esc(err) + '</div>'; return; }
+  (out.available || []).forEach(a => AVAIL.push(a));
+  const sel = $('citySel');
+  sel.innerHTML = '<optgroup label="高校 · 入校须知">'
+    + AVAIL.filter(a => a.kind === 'campus').map(a =>
+        '<option value="' + esc(a.key) + '">' + esc(a.name)
+        + (a.has_guide ? '' : '（未配置）') + '</option>').join('')
+    + '</optgroup><optgroup label="城市 · 通用导览">'
+    + AVAIL.filter(a => a.kind === 'city').map(a =>
+        '<option value="' + esc(a.key) + '">' + esc(a.name) + '</option>').join('')
+    + '</optgroup>';
+  renderAvailable();
+  const want = (new URLSearchParams(location.search)).get('city')
+    || (AVAIL.find(a => a.has_guide && a.kind === 'campus') || {}).key
+    || (AVAIL[0] || {}).key || '';
+  sel.value = want;
+  sel.onchange = () => show(sel.value);
+  $('refresh').onclick = () => show($('citySel').value || CURRENT);
+  if(want) show(want);
+  else $('content').innerHTML = '<div class="card empty">没有可用的目的地。</div>';
+}
+init();
+</script>
+</body>
+</html>

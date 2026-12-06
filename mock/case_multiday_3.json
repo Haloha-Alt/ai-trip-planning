@@ -1,0 +1,8 @@
+{
+  "_note": "3 天：跨天不重复选点",
+  "request": {
+    "days": 3,
+    "top_n": 4,
+    "daily_budget": 150
+  }
+}

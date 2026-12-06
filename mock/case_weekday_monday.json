@@ -1,0 +1,7 @@
+{
+  "_note": "指定周一：closed_weekdays 过滤生效",
+  "request": {
+    "date": "2026-11-09",
+    "top_n": 4
+  }
+}

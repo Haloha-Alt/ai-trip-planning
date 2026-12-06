@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>校园 3D 沙盘 · 大连理工大学凌水校区</title>
+<meta name="description" content="自绘的大工凌水校区 3D 沙盘：楼位来自 OSM 与高德公开点位，体量示意，可点楼、可巡游。">
+<link rel="stylesheet" href="campus3d.css?v=13.3">
+<link rel="icon" href="../icon-192.png">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-txt">
+        <b>校园 3D 沙盘 <span id="dataTag" class="data-tag">—</span></b>
+        <span>大连理工大学 · 凌水校区 · 楼位可追溯</span>
+      </div>
+    </div>
+    <div class="bar-spacer"></div>
+    <div class="seg hide-sm" id="segProj" role="tablist" aria-label="投影">
+      <button data-p="persp" class="on" role="tab" aria-selected="true">透视</button>
+      <button data-p="ortho" role="tab" aria-selected="false">等距</button>
+    </div>
+    <div class="seg" id="segLight" role="tablist" aria-label="光线">
+      <button data-l="day" class="on" role="tab" aria-selected="true">白天</button>
+      <button data-l="dusk" role="tab" aria-selected="false">黄昏</button>
+      <button data-l="night" role="tab" aria-selected="false">夜晚</button>
+    </div>
+    <button class="btn hide-sm" id="btnLabels" aria-pressed="true" title="显示/隐藏楼名">名称</button>
+    <button class="btn hide-sm" id="btnContext" aria-pressed="true" title="显示/隐藏不具名的背景体量">体量</button>
+    <button class="btn hide-sm" id="btnStyle" aria-pressed="true" title="材质：实景 / 纸模">实景</button>
+    <button class="btn primary" id="btnTour">▶ 巡游</button>
+    <a class="btn hide-sm" href="editor.html" title="打开描楼工具">画图工具</a>
+    <a class="btn ghost hide-sm" href="../index.html">返回行程</a>
+    <button class="btn mobile-panel-btn" id="btnPanel">楼栋</button>
+  </header>
+
+  <div class="main">
+    <div class="stage-wrap">
+      <canvas id="stage" aria-label="校园 3D 沙盘"></canvas>
+
+      <div class="hud hint" id="hint">拖动旋转 · 滚轮缩放 · 点楼栋看详情</div>
+
+      <div class="hud legend">
+        <h4>图例</h4>
+        <ul>
+          <li><i class="sw" style="background:#cbd8d0"></i>图书馆</li>
+          <li><i class="sw" style="background:#e0d7c5"></i>教学</li>
+          <li><i class="sw" style="background:#e7d1ba"></i>食堂</li>
+          <li><i class="sw" style="background:#ddd2c1"></i>宿舍</li>
+          <li><i class="sw" style="background:#ccd4d8"></i>体育馆</li>
+          <li><i class="sw" style="background:#dacdd5"></i>活动中心</li>
+          <li><i class="sw" style="background:#dbd6cc"></i>生活服务</li>
+          <li><i class="sw" style="background:#d9d3c6"></i>背景体量</li>
+        </ul>
+      </div>
+
+      <div class="hud scalebox">
+        <div class="scalebar"><i id="sbBar"></i><span id="sbTxt">100 m</span></div>
+        <div class="compass"><span class="n">N</span><span class="needle" id="needle"></span></div>
+      </div>
+
+      <div class="hud pickbar" id="pickbar"></div>
+
+      <div class="hud tourbar" id="tourbar">
+        <div class="tb-top">
+          <span class="tb-route">游线</span>
+          <span class="tb-step">第 1 / 1 站</span>
+        </div>
+        <h3></h3>
+        <p></p>
+        <div class="tb-bot">
+          <div class="dots"></div>
+          <button class="btn" data-tour="prev" title="上一站（←）">← 上一站</button>
+          <button class="btn" data-tour="play" title="暂停 / 继续">⏸</button>
+          <button class="btn" data-tour="next" title="下一站（→）">下一站 →</button>
+          <button class="btn ghost" data-tour="close">退出</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel" id="panel">
+      <div class="tabs" role="tablist">
+        <button data-tab="bl" class="on" role="tab" aria-selected="true">楼栋</button>
+        <button data-tab="tour" role="tab" aria-selected="false">游线</button>
+        <button data-tab="info" role="tab" aria-selected="false">数据</button>
+      </div>
+
+      <section class="pane on" id="pane-bl">
+        <div id="detail"></div>
+        <div class="field">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E675B" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" placeholder="搜楼名，比如「伯川」「食堂」" autocomplete="off">
+        </div>
+        <div class="chips" id="filters">
+          <button class="chip on" data-cat="all">全部</button>
+          <button class="chip" data-cat="library">图书馆</button>
+          <button class="chip" data-cat="teaching">教学</button>
+          <button class="chip" data-cat="canteen">食堂</button>
+          <button class="chip" data-cat="dorm">宿舍</button>
+          <button class="chip" data-cat="gym">体育馆</button>
+          <button class="chip" data-cat="service">生活</button>
+        </div>
+        <ul class="list" id="list"></ul>
+        <p class="note" style="margin-top:10px">
+          楼名旁边的小圆点 = 楼位可信度：
+          <span style="color:var(--ok)">●</span> OSM 实测、
+          <span style="color:#4a7ba7">●</span> 高德点位、
+          <span style="color:var(--warn)">●</span> 待校正。
+          灰色体量是不具名的背景楼，只为撑起校园肌理，可一键关掉。
+        </p>
+      </section>
+
+      <section class="pane" id="pane-tour">
+        <div id="routes"></div>
+        <p class="note">
+          跟着镜头走一遍最快认路。每条线都是「进门 → 认楼 → 吃饭 → 出门」的顺序，
+          站与站之间按 78 米/分钟估了步行时间。
+        </p>
+      </section>
+
+      <section class="pane" id="pane-info">
+        <div class="card">
+          <div class="kicker">这张图是怎么来的</div>
+          <h3>自己画的，不是扒学校的</h3>
+          <p class="desc">
+            楼位来自公开数据（OSM 实测楼心 + 高德 POI），体量按楼型估算，
+            水系、绿地、道路是示意。校方那套 3D 地图服务是校产，没授权不搬；
+            这张图是我们自己的一手资产，可以随便改、断网也能跑。
+          </p>
+          <div class="row">
+            <a class="btn" href="editor.html">打开描楼工具</a>
+            <a class="btn" href="../../docs/40-校园3D地图-能不能扒与怎么画.md" target="_blank">看做法说明</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kicker">数据出处</div>
+          <table class="kv" id="srcTable"></table>
+        </div>
+        <div class="card">
+          <div class="kicker">边界与已知问题</div>
+          <p class="desc">
+            ① 楼体长宽和层数是按楼型估的，别拿它量尺寸；<br>
+            ② <b>标黄点的楼</b>楼位还是建库时手填的近似值，可能偏几百米，建议对着卫星图在编辑器里拖一下；<br>
+            ③ 道路是示意骨架，不是实测路网；<br>
+            ④ 坐标系 GCJ-02，和行程里的 POI 表同口径。
+          </p>
+        </div>
+        <div class="card">
+          <div class="kicker">快捷键</div>
+          <p class="desc">
+            <code>拖动</code> 旋转 · <code>Shift+拖动</code> 平移 · <code>滚轮</code> 缩放<br>
+            <code>← →</code> 上一站/下一站 · <code>Space</code> 暂停 · <code>R</code> 复位 · <code>O</code> 透视/等距 · <code>1 2 3</code> 白天/黄昏/夜晚
+          </p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<pre id="err" hidden style="position:fixed;left:12px;bottom:12px;max-width:70vw;max-height:40vh;overflow:auto;background:#2a1c16;color:#ffd9c9;padding:12px;border-radius:8px;font:12px/1.5 var(--mono);z-index:99"></pre>
+
+<script src="campus3d-data.js?v=13.4"></script>
+<script src="campus3d-plan-data.js?v=13.4"></script>
+<script src="campus3d-portal-data.js?v=13.4"></script>
+<script src="campus3d.js?v=13.4"></script>
+<script src="view.js?v=13.4"></script>
+<script>
+window.addEventListener('error', function (e) {
+  var el = document.getElementById('err');
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = '脚本报错：' + e.message + '\n' + (e.filename || '') + ':' + (e.lineno || '');
+});
+</script>
+</body>
+</html>

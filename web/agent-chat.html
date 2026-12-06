@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对话式行程助手 · AI Trip Planner</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --card:#fff; --line:#e4e7ee; --ink:#1c2027; --muted:#6b7280;
+    --accent:#2563eb; --accent-soft:#eff4ff; --ok:#0f766e; --warn:#b45309; --warn-bg:#fffbeb;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:15px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .app{display:flex;height:100vh;overflow:hidden}
+
+  /* 左：对话 */
+  .left{width:min(46%,560px);min-width:340px;display:flex;flex-direction:column;
+        border-right:1px solid var(--line);background:var(--card)}
+  .head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .head h1{font-size:16px;margin:0;font-weight:650}
+  .badge{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .badge.rule{background:#f1f5f9;color:var(--muted)}
+  .spacer{flex:1}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  /* v3.6：自由探索开关 —— 开着时用琥珀色提醒"这是灵感模式，不是引擎行程" */
+  button.free-on{background:var(--warn-bg);border-color:#f59e0b;color:var(--warn);font-weight:600}
+  .badge.free{background:var(--warn-bg);color:var(--warn)}
+  .msgs{flex:1;overflow:auto;padding:16px}
+  .msg{display:flex;margin-bottom:12px;gap:8px}
+  .msg .who{flex:0 0 26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+            font-size:12px;background:#eef2f7;color:var(--muted)}
+  .msg.user{flex-direction:row-reverse}
+  .msg.user .who{background:var(--accent);color:#fff}
+  .bubble{max-width:78%;padding:10px 13px;border-radius:12px;background:#f3f5f9;white-space:pre-wrap}
+  .msg.user .bubble{background:var(--accent);color:#fff}
+  .bubble.sys{background:var(--warn-bg);color:var(--warn);font-size:13px}
+  .bubble.thinking{background:var(--accent-soft);color:var(--accent);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:12px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .composer{border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:8px;align-items:flex-end}
+  textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:10px 12px;border:1px solid var(--line);
+           border-radius:10px;font:inherit;line-height:1.5}
+  .hint{font-size:12px;color:var(--muted);padding:0 14px 10px}
+  .samples{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+  .samples button{font-size:12px;padding:4px 9px;border-radius:999px;color:var(--muted)}
+
+  /* 右：行程 */
+  .right{flex:1;overflow:auto;padding:20px 22px}
+  .empty{color:var(--muted);text-align:center;margin-top:12vh;line-height:2}
+  .summary{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .summary .row{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .summary .row b{color:var(--ink);font-size:15px}
+  .step{display:flex;gap:12px;padding:11px 14px;background:var(--card);border:1px solid var(--line);
+        border-radius:12px;margin-bottom:9px}
+  .step .t{font-weight:600;font-variant-numeric:tabular-nums}
+  .step .d{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .step .idx{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#eef2f7;color:var(--muted);
+             display:flex;align-items:center;justify-content:center;font-size:12px}
+  .step.return{border-style:dashed;background:#fafbfd}
+  /* v4.5：可点链接（官方入口 / B站 / 抖音 / 小红书） */
+  .lnks{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .lnk{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;
+       border:1px solid var(--line);background:#fff;color:var(--muted);text-decoration:none}
+  .lnk:hover{border-color:var(--accent);color:var(--accent)}
+  .lnk.entry,.lnk.detail{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .lnk.bilibili{color:#d9537f;border-color:#f3c6d6}
+  .lnk.douyin{color:var(--ink);border-color:#d5d9e0}
+  .lnk.xiaohongshu{color:#e23a3a;border-color:#f4caca}
+  .entrybox{background:var(--accent-soft);border:1px solid #c7dbff;border-radius:12px;
+            padding:12px 14px;font-size:13px;margin-bottom:12px;line-height:1.7}
+  .entrybox .muted{font-size:12px}
+  .diffbox{background:#f0f7ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;           padding:10px 12px;font-size:13px;margin-bottom:12px}
+  .mk{display:inline-block;font-size:11px;padding:0 5px;border-radius:6px;margin-left:6px;vertical-align:1px}
+  .mk.new{background:#dcfce7;color:#166534}
+  .mk.chg{background:#fef3c7;color:#92400e}
+  .step.touched{border-color:#bfdbfe}
+  .warnbox{background:var(--warn-bg);border:1px solid #fde68a;color:var(--warn);border-radius:10px;
+           padding:10px 12px;font-size:13px;margin-bottom:12px}
+  /* v3.7 生活模式卡片（美食/伴手礼/夜游/亲子/独处）：对话页也要能看到"吃什么、带什么" */
+  .mcard{background:#fffdf7;border:1px solid #f0d9a8;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .mcard .mt{font-weight:700;font-size:14px;margin-bottom:2px}
+  .mcard .msub{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .mcard .mlines{font-size:13px;line-height:1.75}
+  .mcard .msec{margin-top:9px;padding-top:7px;border-top:1px dashed #eadfc8;font-size:12.5px}
+  .mcard .mrow{display:flex;gap:10px;margin-top:3px;line-height:1.55}
+  .mcard .mrow span{color:var(--muted);flex:0 0 52px}
+  .mcard .mrow em{font-style:normal;flex:1}
+  .mcard .mnotes{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.6}
+  @media (max-width:860px){
+    .app{flex-direction:column}
+    .left{width:100%;min-width:0;height:60vh;border-right:0;border-bottom:1px solid var(--line)}
+    .right{padding:14px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 左：对话 -->
+  <section class="left">
+    <div class="head">
+      <h1>对话式行程助手</h1>
+      <span class="badge" id="modeBadge">模型 + 规则引擎</span>
+      <span class="spacer"></span>
+      <button id="btnFree" title="开启后，引擎不支持的目的地（如虚构地名）由大模型出灵感建议，不排精确行程">🧭 自由探索</button>
+      <button id="btnNew">新对话</button>
+      <a href="/features.html" title="校外预约入口、景点三平台直达"
+         style="font-size:13px;color:#2563eb;text-decoration:none">🧩 其他功能</a>
+    </div>
+
+    <div class="msgs" id="msgs"></div>
+
+    <div class="samples" id="samples"></div>
+    <div class="composer">
+      <textarea id="input" rows="1"
+        placeholder="直接说需求，比如：下午两点出发先去看展，六点半看电影，十一点前回学校"></textarea>
+      <button class="primary" id="send">发送</button>
+    </div>
+    <div class="hint" id="hint">模型只负责听懂和追问；时刻、路线、花费全部由规则引擎计算。</div>
+  </section>
+
+  <!-- 右：行程 -->
+  <section class="right" id="planPane">
+    <div class="empty">
+      说一句话，右边就会出现行程。<br>
+      <span style="font-size:13px">模型不可用时也能排 —— 会走规则解析，只是听不懂太绕的说法。</span>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const SAMPLES = [
+  "下午两点出发，先去看展，六点半看电影，十一点前回学校",
+  "我是外校学生，上午九点到，想看校史馆和图书馆，中午在食堂吃饭，别太赶",
+  "只在星海附近吃个饭，六点开始，预算两百",
+];
+let SID = "";
+let BUSY = false;
+let FREE = false;   // v3.6：自由探索开关
+const HINT_ENGINE = "模型只负责听懂和追问；时刻、路线、花费全部由规则引擎计算。";
+const HINT_FREE = "🧭 自由探索已开启：引擎排不了的目的地由大模型出灵感建议（未经核实，仅供灵感参考）。支持的目的地仍由引擎精确排程。";
+
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+}
+function push(role, text, sys){
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + (role === "user" ? "user" : "");
+  const who = role === "user" ? "我" : "柯西";
+  wrap.innerHTML = '<div class="who">' + who + '</div>'
+    + '<div class="bubble' + (sys ? " sys" : "") + '">' + esc(text) + '</div>';
+  $("msgs").appendChild(wrap);
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+/* v4.5：链接按钮。服务端在 plan.items[].links / plan.links.entry 里算好，前端只画。 */
+function linksHtml(links){
+  if (!links || !links.length) return "";
+  return '<div class="lnks">' + links.map(l =>
+    '<a class="lnk ' + esc(l.kind || "") + '" href="' + esc(l.url || "") + '"'
+    + ' target="_blank" rel="noopener noreferrer">' + esc(l.label || "链接") + '</a>').join("") + '</div>';
+}
+function entryPanel(links){
+  const L = (links && links.entry) || [];
+  if (!L.length) return "";
+  const guide = (links && links.guide) || "/guide.html";
+  return '<div class="entrybox"><b>🎫 校外预约 / 入校官方入口</b>'
+    + '<div class="lnks">' + L.map(e =>
+        '<a class="lnk entry" href="' + esc(e.url) + '" target="_blank"'
+        + ' rel="noopener noreferrer">' + esc(e.label || "官方入口") + '</a>').join("")
+    + '<a class="lnk" href="' + esc(guide) + '" target="_blank" rel="noopener">📋 完整导览须知</a>'
+    + '</div><div class="muted">渠道与网址来自校区事实层；入校政策会调整，出发前以校方当日公告为准。</div></div>';
+}
+
+function chips(slots){
+  const keys = Object.keys(slots || {});
+  if (!keys.length) return "";
+  const show = keys.filter(k => ["start_time","end_time","must_visit","return_to","zone","pace","daily_budget","anchors"].includes(k));
+  if (!show.length) return "";
+  return '<div class="chips">' + show.map(k => {
+    let v = slots[k];
+    if (Array.isArray(v)) v = v.map(x => typeof x === "object" ? (x.poi + " " + x.time) : x).join("、");
+    return '<span class="chip">' + esc(k + "：" + v) + '</span>';
+  }).join("") + '</div>';
+}
+
+function cardsHtml(cards){
+  if (!cards || !cards.length) return "";
+  return cards.map(c => {
+    let h = '<div class="mcard"><div class="mt">'
+      + esc((c.icon ? c.icon + " " : "") + (c.title || "")) + '</div>';
+    if (c.sub) h += '<div class="msub">' + esc(c.sub) + '</div>';
+    if (c.lines && c.lines.length)
+      h += '<div class="mlines">' + c.lines.map(x => "· " + esc(x)).join("<br>") + '</div>';
+    (c.sections || []).forEach(s => {
+      h += '<div class="msec"><b>' + esc(s.title || "") + '</b>';
+      (s.rows || []).forEach(r => {
+        h += '<div class="mrow"><span>' + esc(r.k) + '</span><em>' + esc(r.v) + '</em></div>';
+      });
+      h += '</div>';
+    });
+    if (c.notes && c.notes.length)
+      h += '<div class="mnotes">' + c.notes.map(x => "· " + esc(x)).join("<br>") + '</div>';
+    return h + '</div>';
+  }).join("");
+}
+
+function renderPlan(plan, warnings, diff){
+  const pane = $("planPane");
+  if (!plan || !plan.days || !plan.days.length){
+    pane.innerHTML = '<div class="empty">这次没排出站点。</div>';
+    return;
+  }
+  const d = plan.days[0];
+  const items = d.items || [];
+  // 改主意后标出变化：变化/新增的站加徽标，取消的站在上方单独列
+  const changed = {};
+  (diff || []).forEach(x => { if (x.kind !== "removed") changed[x.name] = x.kind; });
+  let h = '';
+  // v4.5：访客行程先在顶部给「校外预约 / 入校」官方入口（没有已核实 url 就不画）
+  if (plan.scenario === "visit") h += entryPanel(plan.links);
+  if (diff && diff.length){
+    h += '<div class="diffbox"><b>这一版改了什么</b><br>'
+      + diff.map(x => "· " + esc(x.kind === "removed"
+          ? "取消「" + x.name + "」"
+          : x.kind === "added"
+            ? "新增「" + x.name + "」（" + (x.to || "") + "）"
+            : "「" + x.name + "」" + (x.from || "") + " → " + (x.to || ""))).join("<br>")
+      + '</div>';
+  }
+  // v3.7：生活模式的卡片放在最上面 —— 用户问"吃什么/带什么"，答案就是这几块。
+  h += cardsHtml((plan.meta || {}).cards);
+  if (warnings && warnings.length){
+    h += '<div class="warnbox"><b>需要注意</b><br>' + warnings.map(w => "· " + esc(w)).join("<br>") + '</div>';
+  }
+  h += '<div class="summary">'
+     + '<div class="row">'
+     + '<span>站点 <b>' + items.length + '</b></span>'
+     + '<span>停留 <b>' + (d.total_stay_min||0) + '</b> 分钟</span>'
+     + '<span>在途 <b>' + Math.round(d.total_travel_min||0) + '</b> 分钟</span>'
+     + '<span>花费 <b>¥' + Math.round(d.total_cost||0) + '</b></span>'
+     + '<span>城市 <b>' + esc(plan.city || "dalian") + '</b></span>'
+     + '</div></div>';
+  h += items.map(it => {
+    const flags = it.flags || [];
+    const ret = flags.includes("return");
+    const late = it.late_min ? '　<span style="color:#b91c1c">晚 ' + it.late_min + ' 分</span>' : '';
+    const mark = changed[it.name];
+    const badge = mark === "added" ? '<span class="mk new">新</span>'
+                : mark === "time"   ? '<span class="mk chg">改</span>' : '';
+    return '<div class="step' + (ret ? " return" : "") + (mark ? " touched" : "") + '">'
+      + '<div class="idx">' + it.seq + '</div>'
+      + '<div style="flex:1">'
+      + '<div class="t">' + esc(it.arrive) + '–' + esc(it.leave) + '　' + esc(it.name) + badge + late + '</div>'
+      + '<div class="d">' + esc(it.reason || "") 
+      + '　·　停留 ' + it.stay_min + '′'
+      + '　·　在途 ' + Math.round((it.transport && it.transport.minutes) || 0) + '′（' + esc((it.transport&&it.transport.mode)||"") + '）'
+      + (it.cost ? '　·　¥' + Math.round(it.cost) : '')
+      + '</div>' + linksHtml(it.links) + '</div></div>';
+  }).join("");
+  pane.innerHTML = h;
+}
+
+async function send(text){
+  if (BUSY || !text.trim()) return;
+  BUSY = true; $("send").disabled = true;
+  push("user", text);
+  $("input").value = ""; autoGrow();
+
+  /* v4.7：模型这一轮可能要 10–20 秒，先给一个会走的计时气泡 ——
+     以前界面上什么变化都没有，看起来像发送失败。 */
+  const think = document.createElement("div");
+  think.className = "msg";
+  think.innerHTML = '<div class="who">柯西</div><div class="bubble thinking">'
+    + '正在理解你的需求… 已 <b>0</b> 秒</div>';
+  $("msgs").appendChild(think);
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+  const t0 = Date.now();
+  const timer = setInterval(function () {
+    const s = Math.round((Date.now() - t0) / 1000);
+    const b = think.querySelector("b");
+    if (b) b.textContent = s;
+    const tip = think.querySelector(".bubble");
+    if (tip && s === 10) tip.innerHTML = '还在等大模型（网关排队）· 已 <b>' + s + '</b> 秒';
+  }, 1000);
+
+  try{
+    const r = await fetch("/api/chat", {
+      method:"POST", headers:{"content-type":"application/json"},
+      body: JSON.stringify({message:text, session_id:SID, city:"dalian", free_mode:FREE})
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "请求失败");
+    SID = j.session_id || SID;
+    push("assistant", j.reply || "……");
+    // v3.5：后端把追问拼进 reply 时（reply==ask 或 reply 已含 ask），
+    // 再画一个 ask 气泡就是截图里那种"同一句话问两遍"。
+    if (j.ask && j.ask !== (j.reply || "") && !(j.reply || "").includes(j.ask))
+      push("assistant", j.ask, true);
+    (j.warnings || []).slice(0,3).forEach(w => push("assistant", w, true));
+    // v4.5：问「怎么预约入校」这类问题不排行程，但要把官方入口摆出来（可点）
+    if (j.links && !j.plan) $("planPane").innerHTML = entryPanel(j.links);
+    if (j.plan) renderPlan(j.plan, (j.plan.warnings || []).slice(0,3), j.diff || []);
+    if ((j.slots && Object.keys(j.slots).length) && !j.plan){
+      push("assistant", "我先记下：" + Object.entries(j.slots).slice(0,4)
+        .map(([k,v]) => k + "=" + (Array.isArray(v) ? v.join("、") : v)).join("，"), true);
+    }
+  }catch(e){
+    push("assistant", "出错了：" + e.message, true);
+  }finally{
+    clearInterval(timer);
+    think.remove();
+    BUSY = false; $("send").disabled = false;
+  }
+}
+
+function autoGrow(){
+  const t = $("input");
+  t.style.height = "auto";
+  t.style.height = Math.min(120, t.scrollHeight) + "px";
+}
+
+$("send").onclick = () => send($("input").value);
+$("input").addEventListener("input", autoGrow);
+$("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send($("input").value); }
+});
+$("btnNew").onclick = () => {
+  SID = ""; $("msgs").innerHTML = "";
+  $("planPane").innerHTML = '<div class="empty">开一段新对话。</div>';
+  greet();
+};
+// v3.6：自由探索开关 —— 换提示语 + 换徽标，让"现在是灵感模式"一眼可见
+$("btnFree").onclick = () => {
+  FREE = !FREE;
+  $("btnFree").className = FREE ? "free-on" : "";
+  const b = $("modeBadge");
+  if (FREE){ b.textContent = "🧭 自由探索（灵感模式）"; b.className = "badge free"; }
+  $("hint").textContent = FREE ? HINT_FREE : HINT_ENGINE;
+};
+
+function greet(){
+  push("assistant", "说一句你想怎么安排。比如「下午两点出发，先去看展，六点半看电影，十一点前回学校」。\n我会把它拆成时间、地点、必去点，再交给规则引擎排 —— 数字不会由我瞎编。");
+}
+$("samples").innerHTML = SAMPLES.map(s =>
+  '<button data-q="' + esc(s) + '">' + esc(s.length > 18 ? s.slice(0,18) + "…" : s) + '</button>').join("");
+$("samples").onclick = e => {
+  const b = e.target.closest("button[data-q]");
+  if (b) send(b.dataset.q);
+};
+
+// 顶部那个徽标：能拿到模型就显示"模型 + 规则引擎"，否则显示"仅规则引擎"
+fetch("/api/llm").then(r => r.json()).then(j => {
+  const on = !!(j && (j.enabled || (j.status && j.status.enabled)));
+  const b = $("modeBadge");
+  if (FREE) return;   // v3.6：自由探索开着时不覆盖灵感模式徽标
+  b.textContent = on ? "模型 + 规则引擎" : "仅规则引擎（未配置 Key）";
+  b.className = "badge" + (on ? "" : " rule");
+}).catch(() => {});
+
+greet();
+// 支持 /agent-chat.html?q=... 直接开跑：答辩演示、截图、发给同学都省一步
+const pre = new URLSearchParams(location.search).get("q");
+// 支持 ?q=第一句|第二句 连说两句（演示"改主意"用）
+if (pre) {
+  const seq = pre.split("|").map(s => s.trim()).filter(Boolean);
+  (async () => { for (const s of seq) { await send(s); await new Promise(r => setTimeout(r, 400)); } })();
+}
+</script>
+</body>
+</html>

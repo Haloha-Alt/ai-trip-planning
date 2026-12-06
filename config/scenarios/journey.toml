@@ -1,0 +1,131 @@
+# 场景：journey —— 全程模式（从订票到返程，一条链给全）
+#
+# 与其它模式的区别：它不排"一天"，排的是**整趟旅行**：
+#   去程交通（飞机/高铁）→ 抵达 → 住哪 → 每天玩什么 → 最后一天买伴手礼 → 返程 → 预算与待确认。
+#
+# 实现上不另起一套引擎：把"抵达机场/车站""特产店""返程站"当成锚点，
+# 每天仍交给 date 策略排（带锚点的日子锚点切段，没锚点的日子退化为贪心）。
+# 交通班次、房价、伴手礼事实都来自 data/cities/<key>/ 下的数据包；
+# 缺包的城市如实说"暂无"，不借别的城市。
+#
+# ⚠️ 顶层参数必须写在第一张 [table] 之前。
+
+name = "journey"
+# 每天独立调用一次（服务层按"抵达日/畅游日/返程日"给不同时间窗），
+# 所以这里的 day_start/day_end 是"普通一天"的口径。
+default_strategy = "date"
+day_start = "09:00"
+day_end = "21:00"
+
+# 预算默认不限制；服务层会按"总预算 - 往返交通 - 住宿 - 伴手礼"折出每日餐饮门票上限。
+daily_budget = 0
+days = 3
+max_poi_per_day = 5
+default_top_n = 4
+default_pace = "normal"
+min_candidates = 6
+
+[pace_factor]
+relaxed = 0.8
+normal = 1.0
+packed = 1.2
+
+[transport_speed_kmh]
+walk = 4.5
+bike = 12.0
+bus = 18.0
+metro = 30.0
+car = 35.0
+
+[transport_cost_per_km]
+walk = 0.0
+bike = 0.0
+bus = 2.0
+metro = 3.0
+car = 0.8
+
+# 市区内以公交/地铁为主（游客不熟路，走路会低估时间）
+default_mode = "bus"
+
+[weights]
+satisfaction = 0.50
+cost = 0.20
+time = 0.20
+distance = 0.10
+
+[weight_presets.save]
+satisfaction = 0.35
+cost = 0.50
+time = 0.10
+distance = 0.05
+
+[weight_presets.fast]
+satisfaction = 0.35
+cost = 0.15
+time = 0.40
+distance = 0.10
+
+[weight_presets.comfort]
+satisfaction = 0.55
+cost = 0.15
+time = 0.20
+distance = 0.10
+
+[interest_alias]
+"经典景点" = ["海景", "展馆", "夜景", "散步", "户外"]
+"海边" = ["海景", "户外", "散步"]
+"博物馆" = ["展馆", "室内"]
+"拍照" = ["拍照", "海景"]
+"美食" = ["正餐", "海鲜", "小吃", "咖啡", "甜品"]
+"夜景" = ["夜景"]
+"亲子" = ["娱乐", "展馆", "户外"]
+
+# ---- 点位表：城市景点 + 特产店 + 机场/车站（附加表，v3.10 能力）----
+[data_files]
+pois = "cities/dalian/pois_date.csv"
+matrix = "cities/dalian/travel_matrix.csv"
+poi_routing = "city_pois:pois_date.csv"
+extra_pois = ["pois_gift.csv", "journey_hubs.csv"]
+
+[meal]
+window = ["11:30", "13:30"]
+categories = ["餐饮", "海鲜", "小吃", "甜品"]
+bonus = 0.25
+cooldown_min = 150
+
+[mobility_rules]
+walk_max_km = 1.2
+transit_overhead_min = 8.0
+
+[anchor_buffer]
+default = 0
+
+# ---- 全程模式的业务数值 ----
+[mode]
+# 交通：提前多久到机场/车站（分钟）
+flight_checkin_min = 120
+train_checkin_min = 60
+# 机场/车站与市区之间预留的接驳时间（分钟）
+transfer_min = 45
+# 抵达后取行李/出站的时间（分钟），算进第一段锚点
+arrival_buffer_min = 25
+# 伴手礼预算上限：取"人均预算 × 比例"，再与 cap 取小
+souvenir_share = 0.15
+souvenir_cap = 800
+# 最后一天最多跑几家特产店
+max_gift_shops = 2
+# 几天几晚的合法范围
+min_days = 2
+max_days = 6
+# 默认送礼对象 / 携带方式
+default_gift_for = "通用"
+default_carry = "any"
+# 每天最多排几个景点（抵达/返程日会自动调整）
+top_n_regular = 5
+top_n_arrival = 3
+top_n_return = 4
+# 不参与"景点候选"的点（但**可以**当锚点用）：
+# 特产店只在返程日按采购锚点出现；机场/车站只作为抵达与返程锚点。
+# 不排掉的话会排出"抵达第一站就去买海参""第 3 天顺路逛火车站"这种行程。
+gift_tags = ["特产", "伴手礼", "海鲜干货", "樱桃", "贝雕", "工艺品", "市场", "老字号"]
+hub_categories = ["机场", "车站"]

@@ -1,0 +1,127 @@
+# 场景：night —— 夜游夜宵模式（晚上六点以后，去哪、几点撤）
+#
+# 与 daily 的区别不只是"时间窗挪到晚上"，而是三件晚上才会出事的事：
+#   1. **店要还开着** —— 咖啡 22:00 打烊、商场 21:30 关门，排晚一步就白跑；
+#   2. **夜宵有窗口** —— 21:00 之后的烧烤/夜市/面馆是另一批点位；
+#   3. **末班车是硬边界** —— 星海广场站地铁 22:44，赶不上就得打车。
+#
+# 前两条由锚点 + 夜间事实表（`night_guide.csv`）解决；第三条读
+# `data/cities/<key>/last_trains.csv`，由引擎写进 meta.last_trains，
+# 服务层再算"最晚几点必须离开"。
+#
+# ⚠️ 顶层参数必须写在第一张 [table] 之前。
+
+name = "night"
+default_strategy = "date"
+
+# ---- 时间窗：傍晚到收车之前 ----
+day_start = "18:00"
+day_end = "23:00"
+
+# ---- 预算：一顿夜宵 + 可能的门票/清吧低消 ----
+daily_budget = 150.0
+
+days = 1
+max_poi_per_day = 4
+default_top_n = 3
+default_pace = "normal"
+min_candidates = 4
+
+[pace_factor]
+relaxed = 0.8
+normal = 1.0
+packed = 1.2
+
+[transport_speed_kmh]
+walk = 4.5
+bike = 12.0
+bus = 18.0
+metro = 30.0
+car = 35.0
+
+[transport_cost_per_km]
+walk = 0.0
+bike = 0.0
+bus = 2.0
+metro = 3.0
+car = 0.8
+
+# 夜里跨片区基本靠公交/地铁，走路偏多
+default_mode = "bus"
+
+[weights]
+satisfaction = 0.50
+cost = 0.20
+time = 0.20
+distance = 0.10
+
+[weight_presets.save]
+satisfaction = 0.35
+cost = 0.50
+time = 0.10
+distance = 0.05
+
+[weight_presets.fast]
+satisfaction = 0.35
+cost = 0.15
+time = 0.40
+distance = 0.10
+
+[weight_presets.comfort]
+satisfaction = 0.55
+cost = 0.15
+time = 0.20
+distance = 0.10
+
+[interest_alias]
+"夜景" = ["夜景"]
+"看夜景" = ["夜景"]
+"夜游" = ["夜游"]
+"夜宵" = ["夜宵"]
+"宵夜" = ["夜宵"]
+"烧烤" = ["烧烤"]
+"小吃" = ["小吃"]
+"酒吧" = ["清吧"]
+"清吧" = ["清吧"]
+"电影" = ["夜场"]
+"散步" = ["散步"]
+"海边" = ["海景"]
+
+[data_files]
+pois = "cities/dalian/pois_night.csv"
+matrix = "cities/dalian/travel_matrix.csv"
+poi_routing = "city_pois:pois_night.csv"
+
+# ---- 夜宵窗口：只在这个时段给"吃"加成 ----
+[meal]
+window = ["21:00", "23:00"]
+categories = ["夜宵", "小吃", "烧烤"]
+bonus = 0.25
+cooldown_min = 90
+
+[anchor_buffer]
+"夜宵" = 5
+"小吃" = 5
+default = 0
+
+# ---- 夜间模式的业务数值 ----
+[mode]
+# 只排选好的那几站（夜景/夜宵），段内不再塞点 —— 卡片与行程必须一致
+allow_extras = false
+# 默认从傍晚几点开始（面板可改）
+start_time = "19:00"
+# 末班车前留多少分钟进站（安检/走通道）
+last_train_buffer_min = 20
+# 找不到末班车数据时，默认"最晚几点撤"（保守口径）
+fallback_retreat_time = "22:30"
+# 夜间玩法（用户勾选的就是这里的 name）
+[[mode.slots]]
+name = "夜景"
+time = "19:00"
+duration_min = 90
+night_types = ["夜景", "夜游", "夜场", "夜咖啡", "清吧"]
+[[mode.slots]]
+name = "夜宵"
+time = "21:00"
+duration_min = 60
+night_types = ["夜宵"]

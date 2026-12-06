@@ -1,0 +1,7 @@
+{
+  "_note": "节奏 relaxed：站数应少于 packed",
+  "request": {
+    "pace": "relaxed",
+    "top_n": 6
+  }
+}

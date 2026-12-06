@@ -1,0 +1,175 @@
+{
+  "version": "v3.2",
+  "_comment": "网页模式的展示层元数据。场景的业务数值仍只准写在 config/scenarios/*.toml；本文件只管中文名、说明、需要哪些界面参数、数据放在哪。",
+  "_placeholder_note": "waypoints 的占位示例必须用点位表里真实存在的名字（精确匹配），否则引擎会如实报 WAYPOINT_MISS。大工校内是「菜鸟驿站(西山)」「综合教学一号楼」，不是「菜鸟驿站」「一教」。",
+  "business": ["daily", "visit", "date", "food", "gift", "night", "family", "solo", "journey", "commute", "errand", "rainy", "tight-budget"],
+  "groups": {
+    "campus": {"name": "校园行程", "icon": "🏫"},
+    "date": {"name": "城市约会", "icon": "💞"},
+    "extra": {"name": "更多模式", "icon": "🧩"},
+    "life": {"name": "生活模式", "icon": "🍜"}
+  },
+  "modes": {
+    "daily": {
+      "name": "日常出行",
+      "icon": "🎓",
+      "group": "campus",
+      "desc": "校内学生的一天：上课、自习、吃饭、办事。目标是少绕路、时间利用率高。",
+      "config": "config/scenarios/daily.toml",
+      "poi": "campuses/<key>/pois.csv（高校包）或 cities/<key>/pois.csv",
+      "matrix": "campuses/<key>/travel_matrix.csv 或 cities/<key>/travel_matrix.csv",
+      "default_strategy": "stub",
+      "fields": []
+    },
+    "visit": {
+      "name": "访客参观",
+      "icon": "🎫",
+      "group": "campus",
+      "desc": "外来者的半天：几点到哪个门、要不要预约、每站看什么。可执行优先于最优。",
+      "config": "config/scenarios/visit.toml",
+      "poi": "campuses/<key>/pois.csv；大连理工读 cities/dalian/pois_campus.csv",
+      "matrix": "campuses/<key>/travel_matrix.csv 或 cities/dalian/travel_matrix.csv",
+      "facts": "campuses/<key>/visitor_guide.json（或 cities/<key>/visitor_guide.json）",
+      "default_strategy": "greedy",
+      "fields": [
+        {"key": "origin", "label": "从哪个门进", "type": "text", "placeholder": "如：西门；留空用场景默认"}
+      ]
+    },
+    "date": {
+      "name": "城市约会",
+      "icon": "💞",
+      "group": "date",
+      "desc": "两个有硬时刻的人：以电影开场 / 餐厅订座为锚点切段，段内贪心填周边吃喝玩乐。",
+      "config": "config/scenarios/date.toml",
+      "poi": "cities/<key>/pois_date.csv",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "food": {
+      "name": "美食模式",
+      "icon": "🍜",
+      "group": "life",
+      "desc": "到了这座城，先吃明白：早中晚加夜宵，每顿吃什么、去哪家、排多久队、人均多少。排队时间会真的算进行程。",
+      "config": "config/scenarios/food.toml",
+      "poi": "cities/<key>/pois_food.csv（美食包，按城市各自建）",
+      "facts": "cities/<key>/food_guide.csv（招牌菜 / 人均 / 排队 / 口味 / 忌口 / 适合哪一顿）",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "gift": {
+      "name": "伴手礼模式",
+      "icon": "🎁",
+      "group": "life",
+      "desc": "回去带什么：买什么、去哪买、多少钱、保质期多久、能不能带上飞机/高铁。清单按送礼对象与携带方式过滤。",
+      "config": "config/scenarios/gift.toml",
+      "poi": "cities/<key>/pois_gift.csv（特产店 / 市场 / 老字号，按城市各自建）",
+      "facts": "cities/<key>/gifts.csv（品名 / 参考价 / 保质期 / 可携带方式 / 适合送谁 / 季节）",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "night": {
+      "name": "夜游夜宵",
+      "icon": "🌙",
+      "group": "life",
+      "desc": "晚上六点以后去哪：夜景、夜宵、清吧、夜场，顺带算清末班车与最晚撤离时刻。",
+      "config": "config/scenarios/night.toml",
+      "poi": "cities/<key>/pois_night.csv（夜间点位包）",
+      "facts": "cities/<key>/night_guide.csv（夜间类型 / 最佳时段）+ last_trains.csv（末班车）",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "family": {
+      "name": "亲子带娃",
+      "icon": "🧒",
+      "group": "life",
+      "desc": "带孩子出门：适龄、推车能不能进、有没有母婴室，中午必须留出午睡窗口，一天最多 3 站。",
+      "config": "config/scenarios/family.toml",
+      "poi": "cities/<key>/pois_date.csv（与约会共用点位）",
+      "facts": "cities/<key>/family_guide.csv（适龄 / 推车 / 母婴室 / 停留上限）",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "solo": {
+      "name": "一人食 / 独处",
+      "icon": "☕",
+      "group": "life",
+      "desc": "一个人的半天：安静度、有没有吧台位、能坐多久。不追求多逛，追求不尴尬、不被打扰。",
+      "config": "config/scenarios/solo.toml",
+      "poi": "cities/<key>/pois_date.csv（与约会共用点位）",
+      "facts": "cities/<key>/solo_guide.csv（安静度 / 吧台位 / 可坐时长）",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "journey": {
+      "name": "全程模式",
+      "icon": "🧳",
+      "group": "life",
+      "desc": "从订机票/高铁票开始：去程、住宿、每天玩什么、最后一天买伴手礼、返程与预算，一条链给全。",
+      "config": "config/scenarios/journey.toml",
+      "poi": "cities/<key>/pois_date.csv + pois_gift.csv + journey_hubs.csv（extra_pois 叠加）",
+      "facts": "cities/<key>/journey_transport.csv（班次/票价）+ stays.csv（住宿）+ gifts.csv（伴手礼）",
+      "matrix": "cities/<key>/travel_matrix.csv",
+      "default_strategy": "date",
+      "fields": []
+    },
+    "commute": {
+      "name": "赶课通勤",
+      "icon": "⏰",
+      "group": "extra",
+      "desc": "早高峰一段路，重点是「几点前必须到」。到达截止与途经点每天不同，所以放在请求里而不是场景配置里。默认 09:00 与场景 09:30 收工对齐；填得太早引擎会如实报 DEADLINE_MISS。",
+      "config": "config/scenarios/commute.toml",
+      "poi": "campuses/<key>/pois.csv（与 daily 同一份）",
+      "matrix": "campuses/<key>/travel_matrix.csv（与 daily 同一份）",
+      "default_strategy": "stub",
+      "fields": [
+        {"key": "deadline", "label": "最晚到达时刻", "type": "time", "default": "09:00"},
+        {"key": "waypoints", "label": "途经点（逗号分隔，按先后）", "type": "text", "placeholder": "如：菜鸟驿站(西山),综合教学一号楼"}
+      ]
+    },
+    "errand": {
+      "name": "办事链",
+      "icon": "🧾",
+      "group": "extra",
+      "desc": "取快递 → 打印 → 吃饭，顺序不能乱。途经点按给出的先后强制排序。",
+      "config": "config/scenarios/errand.toml",
+      "poi": "campuses/<key>/pois.csv（与 daily 同一份）",
+      "matrix": "campuses/<key>/travel_matrix.csv（与 daily 同一份）",
+      "default_strategy": "stub",
+      "fields": [
+        {"key": "waypoints", "label": "办事顺序（逗号分隔）", "type": "text", "placeholder": "如：菜鸟驿站(西山),文印中心,第二食堂"}
+      ]
+    },
+    "rainy": {
+      "name": "雨天方案",
+      "icon": "☔",
+      "group": "extra",
+      "desc": "室内优先、少绕路。兴趣预置「室内」，重排时带「户外」标签的点会被降权。",
+      "config": "config/scenarios/rainy.toml",
+      "poi": "campuses/<key>/pois.csv（与 daily 同一份，按 tags 过滤）",
+      "matrix": "campuses/<key>/travel_matrix.csv（与 daily 同一份）",
+      "default_strategy": "stub",
+      "fields": [
+        {"key": "interests", "label": "今天想待在", "type": "tags", "default": ["室内"]}
+      ]
+    },
+    "tight-budget": {
+      "name": "省钱一天",
+      "icon": "💰",
+      "group": "extra",
+      "desc": "一天只给 20 元。若偏好的点人均消费超预算，应用必须指出具体金额，而不是笼统说排不下。",
+      "config": "config/scenarios/tight-budget.toml",
+      "poi": "campuses/<key>/pois.csv（与 daily 同一份，按 cost 过滤）",
+      "matrix": "campuses/<key>/travel_matrix.csv（与 daily 同一份）",
+      "default_strategy": "stub",
+      "fields": [
+        {"key": "daily_budget", "label": "今日预算（元）", "type": "number", "default": 20}
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "_note": "锚点（电影 14:30）→ 中枢强制委托 date 切段策略",
+  "request": {
+    "anchors": [
+      {
+        "poi": "伯川图书馆",
+        "time": "14:30",
+        "duration_min": 90,
+        "label": "固定安排"
+      }
+    ],
+    "start_time": "09:00",
+    "end_time": "20:00",
+    "top_n": 4
+  }
+}

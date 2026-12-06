@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>拼图台 · 把截图拼成一整张</title>
+<link rel="stylesheet" href="campus3d.css">
+<style>
+  html, body { overflow: hidden; }
+  .app2 { display: flex; height: 100%; }
+  .side2 {
+    width: 300px; flex: 0 0 300px; background: var(--card); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .side2 header { padding: 13px 14px 10px; border-bottom: 1px solid var(--line); }
+  .side2 header b { display: block; font-family: var(--serif); font-size: 17px; }
+  .side2 header span { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.5; }
+  .side2 .body { padding: 10px 14px 16px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .thumbs button { padding: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #fff; cursor: pointer; height: 74px; }
+  .thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumbs button:hover { border-color: var(--accent); }
+  .layers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .layers li {
+    display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 6px;
+    border: 1px solid transparent; border-radius: 7px; cursor: pointer;
+  }
+  .layers li.on { border-color: var(--accent); background: var(--accent-soft); }
+  .layers li .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layers li button { border: 0; background: transparent; cursor: pointer; color: var(--sub); font-size: 12px; padding: 0 2px; }
+  .layers li button:hover { color: var(--accent); }
+  .stage3 { flex: 1; position: relative; min-width: 0; }
+  #map3 { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: default; touch-action: none; }
+  .hud3 { position: absolute; left: 12px; bottom: 12px; background: rgba(255,253,249,.94);
+    border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px;
+    font: 500 11.5px/1.7 var(--mono); color: var(--sub); pointer-events: none; }
+  .hud3 b { color: var(--ink); }
+  .toolbar3 { display: flex; flex-wrap: wrap; gap: 6px; }
+  .toolbar3 .btn { flex: 1; justify-content: center; font-size: 12px; padding: 6px 8px; }
+  .note3 { font-size: 11.5px; color: var(--sub); line-height: 1.6; }
+  .note3 b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="app2">
+  <aside class="side2">
+    <header>
+      <b>拼图台</b>
+      <span>把校方 3D 截图拖成一张整图：拖动摆放 · 滚轮缩放 · Alt+滚轮旋转</span>
+    </header>
+    <div class="body">
+      <div class="toolbar3">
+        <button class="btn" id="btnFit">全图居中</button>
+        <button class="btn" id="btnGrid" aria-pressed="true">网格</button>
+        <button class="btn" id="btnAlign">对齐选中（吸附）</button>
+        <button class="btn" id="btnExportPng">导出整图 PNG</button>
+        <button class="btn" id="btnExportJson">导出摆位 JSON</button>
+        <button class="btn" id="btnClear">清空</button>
+      </div>
+      <div>
+        <div class="note3" style="margin-bottom:5px">点缩略图加一张，再拖到位置上：</div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+      <div>
+        <div class="note3" style="margin:6px 0 5px">图层（<b>选中</b>后可微调）：</div>
+        <ul class="layers" id="layers"></ul>
+      </div>
+      <div class="note3">
+        操作：<b>拖动</b> 移动 · <b>滚轮</b> 缩放选中图 · <b>Alt+滚轮</b> 旋转 1° ·
+        <b>方向键</b> 微调 1px（Shift 10px）· <b>Delete</b> 删除 · <b>[ ]</b> 旋转 1°<br>
+        对不齐时，先对齐一栋**特征明显的楼**（田径场、湖、八角楼），其它图跟着它摆。
+      </div>
+    </div>
+  </aside>
+  <div class="stage3">
+    <canvas id="map3"></canvas>
+    <div class="hud3" id="hud"></div>
+  </div>
+</div>
+
+<script src="refs/refs.js"></script>
+<script src="stitcher.js"></script>
+</body>
+</html>

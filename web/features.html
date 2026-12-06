@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>其他功能 · 校外预约与景点直达</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --sub:#68727f; --line:#e3e7ec;
+  --accent:#2f6feb; --soft:#eaf1ff; --warn:#b26a00; --warnbg:#fff5e2;
+  --ok:#197a4b; --okbg:#e9f7ef;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:960px;margin:0 auto;padding:22px 18px 60px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:14px}
+.topbar h1{font-size:19px;margin:0;flex:1}
+.topbar .back{font-size:13px}
+.pick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input{font:inherit}
+select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--card);color:var(--ink);min-width:230px}
+button{border:1px solid var(--line);border-radius:8px;padding:7px 13px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover{filter:brightness(.97)}
+.howto{background:var(--soft);border:1px solid #cfe0ff;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:#2b4c86}
+.howto b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.card h3{font-size:14px;margin:14px 0 6px}
+.muted{color:var(--sub);font-size:12.5px}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.banner.city{background:var(--warnbg);border:1px solid #f0d6a4;color:#7a4a00}
+.banner.ok{background:var(--okbg);border:1px solid #bfe6cf;color:var(--ok)}
+.chan{border-left:3px solid var(--accent);padding:2px 0 4px 12px;margin:10px 0}
+.chan b{display:block}
+.lnks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lnk{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;
+  border:1px solid var(--line);background:var(--card);color:var(--sub);text-decoration:none}
+.lnk:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.lnk.entry,.lnk.detail{border-color:var(--accent);color:var(--accent);background:var(--soft);font-weight:600}
+.lnk.bilibili{color:#d9537f;border-color:#f3c6d6}
+.lnk.douyin{color:var(--ink);border-color:#d5d9e0}
+.lnk.xiaohongshu{color:#e23a3a;border-color:#f4caca}
+.spot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:6px}
+.spot{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fcfdfe}
+.spot .st-name{font-weight:650;font-size:13.5px}
+.spot .st-cat{font-size:11px;color:var(--sub);margin-left:6px;font-weight:400}
+/* 预约清单：勾选 + 期限 + 官方入口 */
+.ck{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);
+    border-radius:9px;margin:6px 0;background:#fcfdfe}
+.ck input{margin-top:3px}
+.ck .ck-t{font-weight:600;font-size:13px}
+.ck .due{display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;
+         font-size:11px;background:var(--warnbg);color:var(--warn);white-space:nowrap}
+.ck .due.urgent{background:#fee2e2;color:#b91c1c}
+.ck .how{font-size:12px;color:var(--sub);margin-top:2px}
+.ck.done .ck-t{text-decoration:line-through;color:var(--sub)}
+/* 放票倒计时：按校准后的时间算，本机时钟快慢不影响 */
+.countdown{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:700;
+  letter-spacing:1px;color:var(--accent);background:var(--soft);border:1px solid #cfe0ff;
+  border-radius:10px;padding:10px 14px;margin:6px 0 10px}
+.countdown.zero{color:#b91c1c;background:#fee2e2;border-color:#fecaca;font-size:16px}
+/* 预约状态机 + 信息卡 */
+.ck-main{flex:1;min-width:0}
+.ck-st{border:1px solid var(--line);border-radius:8px;padding:5px 7px;background:var(--card);
+  color:var(--ink);font-size:12px;flex:0 0 auto}
+.ck.booked{border-color:#bfe6cf;background:#f4fbf7}
+.ck.full{border-color:#f4caca;background:#fff5f5}
+.progress{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 8px}
+.progress i{display:block;height:100%;background:var(--accent);width:0}
+.infocard{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fcfdfe}
+.infocard summary{cursor:pointer;font-size:13px;font-weight:600}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
+.info-grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+.info-grid input{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px}
+.notify-on{color:var(--ok);border-color:#bfe6cf !important}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions a{border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:var(--card);font-size:13px}
+.actions a.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.empty{padding:22px;text-align:center;color:var(--sub)}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:12px}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#11161d;--card:#1a212b;--ink:#e6ebf2;--sub:#94a1b2;--line:#2a3441;
+    --accent:#6ea0ff;--soft:#1e2b40;--warnbg:#332713;--okbg:#123024}
+  .banner.city{border-color:#5c461f;color:#e8bf7c}
+  .spot{background:#161d26}
+  code{background:#252e3a}.howto{color:#9dc0ff;border-color:#2d4a7d}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" href="/">← 返回主站</a>
+    <h1>🧩 其他功能</h1>
+    <div class="pick">
+      <select id="citySel" title="选择目的地"></select>
+      <button id="refresh" type="button">刷新</button>
+    </div>
+  </div>
+
+  <div class="howto">
+    <b>不用先生成行程。</b>选一个目的地，下面两块会一起切换：
+    ① 看校外人员怎么预约入校（有官方入口就给按钮）；
+    ② 先看看这地方在 B站 / 抖音 / 小红书 上长什么样（点开就是搜索直达）。
+  </div>
+
+  <section class="card" id="booking">
+    <h2>① 校外预约 / 入校入口</h2>
+    <div id="entryBox"><div class="empty">正在读取事实层…</div></div>
+  </section>
+
+  <section class="card" id="media">
+    <h2>② 旅游推荐 · 三平台直达</h2>
+    <p class="muted" style="margin:0 0 6px">
+      按「地点名 + 城市/校名」拼的搜索页，点开就能看视频和笔记；不是某一条具体内容，所以不会失效。
+    </p>
+    <div id="spotBox"><div class="empty">正在读取点位…</div></div>
+  </section>
+
+  <section class="card" id="checklist">
+    <h2>③ 预约清单 · 倒计时</h2>
+    <p class="muted" style="margin:0 0 8px">
+      不用先生成行程：选好目的地和出行日期，直接看「最晚哪天前要办什么」。
+      勾选状态存在本机，换一天也不会串。
+    </p>
+    <div class="pick" style="margin-bottom:8px">
+      <input type="date" id="tripDate" title="出行日期">
+      <input type="datetime-local" id="openTime" title="放票时刻（官方自动带出，也可手动改）">
+      <button id="loadChecklist" type="button">生成清单</button>
+      <button id="icsBtn" type="button">下载日历提醒</button>
+      <button id="subBtn" type="button">复制订阅链接</button>
+    </div>
+    <div id="subNote" class="muted" style="margin-bottom:6px"></div>
+    <div id="clockLine" class="muted" style="margin-bottom:6px">正在校时…</div>
+    <div id="openNote" class="muted" style="margin-bottom:6px"></div>
+    <div class="pick" style="margin-bottom:6px">
+      <button id="notifyBtn" type="button">🔔 开启到点提醒</button>
+      <span id="notifyNote" class="muted">页面需保持打开；只提醒，不代提交</span>
+    </div>
+    <div id="countdown" class="countdown" hidden></div>
+
+    <details class="infocard" id="infoCard">
+      <summary>预约信息卡（只存本机；复制后自己粘贴到官方表单）</summary>
+      <div class="info-grid">
+        <label>姓名<input id="infoName" autocomplete="name"></label>
+        <label>手机号<input id="infoPhone" inputmode="tel"></label>
+        <label>单位 / 学校<input id="infoOrg"></label>
+        <label>校内联系人<input id="infoContact"></label>
+        <label>联系人教工号<input id="infoStaffNo"></label>
+      </div>
+      <div class="pick">
+        <button id="copyInfo" type="button">复制全部</button>
+        <span id="infoNote" class="muted">按顺序换行复制，粘贴到官方表单对应输入框</span>
+      </div>
+    </details>
+
+    <div id="progressLine" class="muted"></div>
+    <div class="progress" id="progressBar" hidden><i></i></div>
+    <div id="checkBox"><div class="empty">选择日期后生成</div></div>
+  </section>
+
+  <section class="card" id="more">
+    <h2>④ 把这些带进行程</h2>
+    <p class="muted" style="margin:0">链接不是摆设：下面四个入口都会带着你刚选的目的地。</p>
+    <div class="actions" id="actBox"></div>
+  </section>
+
+  <section class="card" id="about">
+    <h2>⑤ 这些链接是怎么来的</h2>
+    <p>
+      <b>官方入口</b>：只来自 <code>visitor_guide.json</code> 里人工核实过的网址，并在
+      「事实来源」里标了查阅日期；没核实过就不给按钮（宁缺毋假）。<br>
+      <b>三平台直达</b>：由 <code>service/links.py</code> 用关键词现拼，不联网、不调模型；
+      具体视频会下架，搜索页不会。<br>
+      <b>详情</b>：只有数据层确实给了 <code>url</code> 才出现。
+    </p>
+    <p class="muted">入校政策会调整，出发前以校方当日公告为准；完整事实与来源见
+      <a href="/guide.html" id="guideAll">导览须知</a>。</p>
+  </section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let AVAIL = [];
+let CURRENT = '';
+
+/* localStorage / 口令：与 guide.html 同一套（分享链接里带的 ?code= 也认） */
+function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+function withCode(p){
+  const c = lsGet('trip_code');
+  return c ? (p + (p.indexOf('?')>=0?'&':'?') + 'code=' + encodeURIComponent(c)) : p;
+}
+async function getJSON(p, retried){
+  const r = await fetch(withCode(p));
+  if(r.status === 401 && !retried){
+    const v = prompt('这个站点开了访问口令，请输入（向站长要）：');
+    if(v && v.trim()){ lsSet('trip_code', v.trim()); return getJSON(p, true); }
+  }
+  return r.json();
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function linksHtml(links){
+  if(!links || !links.length) return '';
+  return '<div class="lnks">' + links.map(l =>
+    '<a class="lnk ' + esc(l.kind||'') + '" href="' + esc(l.url||'') + '"'
+    + ' target="_blank" rel="noopener noreferrer">' + esc(l.label||'链接') + '</a>').join('') + '</div>';
+}
+
+/* ① 校外预约：渠道 / 材料 / 提前量 / 政策提示，全部来自事实层 */
+function renderEntry(g, links, key){
+  const box = $('entryBox');
+  if(!g || !Object.keys(g).length){
+    box.innerHTML = '<div class="banner city"><b>' + esc(key)
+      + ' 暂未配置导览须知</b><br>项目铁律：宁缺毋假，不会拿别的学校数据顶上。</div>';
+    return;
+  }
+  const isCity = g.guide_kind === 'city';
+  const e = g.entry || {};
+  let h = '';
+  h += isCity
+    ? '<div class="banner city">城市公共空间没有「入校预约」概念；景点开放 / 预约要求以当日官方渠道为准。</div>'
+    : '<div class="banner ok">访客入校需要预约；下面的入口都来自校区事实层，可核查。</div>';
+  if(!isCity) h += '<p style="margin:6px 0"><b>是否需要预约：'
+    + (e.need_booking ? '需要' : '多数时段免预约，仍须核对当日公告') + '</b></p>';
+
+  (e.channels || []).forEach((c,i) => {
+    h += '<div class="chan"><b>' + (i+1) + '. ' + esc(c.name) + '</b>'
+       + esc(c.how)
+       + (c.note ? '<div class="muted">' + esc(c.note) + '</div>' : '')
+       + (c.url ? linksHtml([{kind:'entry', label:'打开官方入口 →', url:c.url}]) : '')
+       + '</div>';
+  });
+
+  const facts = [['提前量', e.lead_time], ['到校动作', e.on_arrival], ['审批', e.approval]]
+    .filter(r => r[1]);
+  if(facts.length) h += '<p class="muted" style="margin:8px 0">'
+    + facts.map(r => esc(r[0]) + '：' + esc(r[1])).join('　·　') + '</p>';
+
+  const L = (links && links.entry) || [];
+  h += '<div class="actions">'
+     + (L.length ? L.map(x => '<a class="primary" href="' + esc(x.url)
+         + '" target="_blank" rel="noopener noreferrer">' + esc(x.label || '官方入口') + '</a>').join('') : '')
+     + '<a href="/guide.html?city=' + encodeURIComponent(key) + '">📋 完整导览须知（预约 / 校门 / 来源）</a>'
+     + '</div>';
+  if(g.policy_note) h += '<p class="muted" style="margin-top:8px">' + esc(g.policy_note) + '</p>';
+  box.innerHTML = h;
+}
+
+/* ② 点位直达：每个点三个平台按钮 */
+function renderSpots(data){
+  const box = $('spotBox');
+  const spots = (data && data.spots) || [];
+  if(!spots.length){
+    box.innerHTML = '<div class="empty">这个目的地暂时没有可推荐的点位。</div>';
+    return;
+  }
+  box.innerHTML = '<div class="muted" style="margin-bottom:4px">共 ' + spots.length
+    + ' 个点位 · 点开任意平台就是「' + esc(data.place || '') + ' + 点名」的搜索结果</div>'
+    + '<div class="spot-grid">' + spots.map(s =>
+        '<div class="spot"><div><span class="st-name">' + esc(s.name) + '</span>'
+        + (s.category ? '<span class="st-cat">' + esc(s.category) + '</span>' : '')
+        + '</div>' + linksHtml(s.links) + '</div>').join('') + '</div>';
+}
+
+/* ③ 预约清单：目的地 + 日期 → 最晚哪天前办什么 */
+let CHECK = null;
+
+function ckKey(day, title){
+  return 'ck:' + (day || 'na') + ':' + String(title || '').slice(0, 48);
+}
+function downloadText(name, text, mime){
+  const blob = new Blob([text], {type: (mime || 'text/plain') + ';charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(function(){ try { URL.revokeObjectURL(a.href); } catch (e) {} }, 2000);
+}
+/* 预约状态机：未标记 / 可预约 / 已预约 / 已满·候补 / 不适用。
+   借的是那份总结里"页面状态"的思路 —— 用户要知道自己卡在哪一步，而不是只有一个勾。 */
+const ST_OPTS = [['', '未标记'], ['open', '可预约'], ['booked', '已预约'],
+                 ['full', '已满·候补'], ['na', '不适用']];
+
+function stKey(day, title){
+  return 'st:' + ckKey(day, title);
+}
+function renderChecklist(data){
+  const box = $('checkBox');
+  const items = (data && data.bookings) || [];
+  const prog = $('progressLine'), bar = $('progressBar');
+  if (!items.length){
+    box.innerHTML = '<div class="empty">这个目的地暂时没有需要提前预约的事项；'
+      + '以校方当日公告为准。</div>';
+    if (prog) prog.textContent = '';
+    if (bar) bar.hidden = true;
+    return;
+  }
+  const day = (data && data.day) || '';
+  box.innerHTML = '<div class="muted" style="margin-bottom:4px">' + esc(data.place || data.city || '')
+    + (day ? ' · ' + esc(day) : ' · 未填日期（显示"出发前确认"）') + '</div>'
+    + items.map(function(b){
+        const due = b.urgent ? '<span class="due urgent">今天就要办</span>'
+          : (b.due ? '<span class="due">' + (b.due_time ? '放票后办：' : '最晚 ')
+              + esc(b.due) + (b.due_time ? ' ' + esc(b.due_time) : '') + '</span>'
+            : '<span class="due">出发前确认</span>');
+        const url = /^https?:\/\//.test(b.url || '')
+          ? '<div class="how"><a href="' + esc(b.url) + '" target="_blank" rel="noopener noreferrer">打开官方入口 →</a></div>' : '';
+        return '<div class="ck" data-st="' + esc(stKey(day, b.title)) + '">'
+          + '<div class="ck-main"><div><span class="ck-t">' + esc(b.title) + '</span>' + due + '</div>'
+          + (b.how ? '<div class="how">' + esc(b.how) + '</div>' : '') + url
+          + '<div class="how st-at"></div></div>'
+          + '<select class="ck-st" aria-label="预约状态">'
+          + ST_OPTS.map(function(o){
+              return '<option value="' + o[0] + '">' + o[1] + '</option>';
+            }).join('') + '</select></div>';
+      }).join('');
+
+  const sels = Array.prototype.slice.call(box.querySelectorAll('.ck-st'));
+  function updateProgress(){
+    const done = sels.filter(function(s){ return s.value === 'booked' || s.value === 'na'; }).length;
+    if (prog) prog.textContent = '已办 ' + done + ' / ' + sels.length
+      + (sels.length - done ? '（还有 ' + (sels.length - done) + ' 项要办）' : '（都办完了）');
+    if (bar) {
+      bar.hidden = false;
+      const fill = bar.querySelector('i');
+      if (fill) fill.style.width = Math.round(done / Math.max(1, sels.length) * 100) + '%';
+    }
+  }
+  sels.forEach(function(sel){
+    const row = sel.closest('.ck');
+    const atEl = row.querySelector('.st-at');
+    let saved = '', savedAt = '';
+    try {
+      const raw = localStorage.getItem(row.dataset.st) || '';
+      if (raw && raw.charAt(0) === '{') {
+        const obj = JSON.parse(raw);
+        saved = obj.v || ''; savedAt = obj.at || '';
+      } else {
+        saved = raw;                 // 兼容旧版：以前存的是纯字符串
+      }
+    } catch (e) { saved = ''; }
+    sel.value = saved;
+    function paint(){
+      row.classList.toggle('done', sel.value === 'booked' || sel.value === 'na');
+      row.classList.toggle('full', sel.value === 'full');
+      if (atEl) {
+        if (!savedAt || !sel.value) { atEl.textContent = ''; }
+        else {
+          const d = new Date(savedAt);
+          atEl.textContent = '更新于 ' + (isNaN(d) ? savedAt
+            : d.toLocaleString('zh-CN', {month: '2-digit', day: '2-digit',
+                                         hour: '2-digit', minute: '2-digit'}));
+        }
+      }
+      updateProgress();
+    }
+    paint();
+    sel.onchange = function(){
+      // 用校准后的时间记"更新时间"，本机时钟快慢不影响这条日志
+      savedAt = new Date(Date.now() + CLOCK_SKEW).toISOString();
+      try {
+        localStorage.setItem(row.dataset.st,
+          JSON.stringify({v: sel.value, at: savedAt}));
+      } catch (e) {}
+      paint();
+    };
+  });
+  updateProgress();
+}
+async function loadChecklist(){
+  if (!CURRENT){
+    $('checkBox').innerHTML = '<div class="empty">先选一个目的地</div>';
+    return;
+  }
+  const day = ($('tripDate') && $('tripDate').value) || '';
+  const openAt = ($('openTime') && $('openTime').value) || '';
+  $('checkBox').innerHTML = '<div class="empty">正在生成清单…</div>';
+  let out;
+  try {
+    out = await getJSON('/api/checklist?city=' + encodeURIComponent(CURRENT)
+      + '&date=' + encodeURIComponent(day)
+      + '&open=' + encodeURIComponent(openAt));
+  } catch (e) {
+    $('checkBox').innerHTML = '<div class="empty">读取失败：' + esc(e) + '</div>';
+    return;
+  }
+  if (!out || out.ok === false) {
+    $('checkBox').innerHTML = '<div class="empty">' + esc((out && out.error) || '读取失败') + '</div>';
+    return;
+  }
+  CHECK = out;
+  const ot = $('openTime');
+  if (ot && out.open_at && out.open_auto && ot.dataset.auto !== '0') {
+    ot.value = out.open_at;         // 官方放票时刻自动带出
+    ot.dataset.auto = '1';
+  }
+  const note = $('openNote');
+  if (note) {
+    if (out.open_auto) {
+      note.innerHTML = '官方放票时刻：<b>' + esc(out.open_at) + '</b>　'
+        + esc(out.open_note || '') + (out.open_source
+          ? '　来源：<a href="' + esc(out.open_source) + '" target="_blank"'
+            + ' rel="noopener noreferrer">官方页面</a>（' + esc(out.open_source_date || '未标日期') + ' 查阅）'
+          : '');
+    } else if (out.open_at) {
+      note.textContent = '放票时刻由你手动填写：' + out.open_at;
+    } else {
+      note.textContent = '';
+    }
+  }
+  renderChecklist(out);
+  tickCountdown();
+}
+/* 校时 + 放票倒计时
+   本机时钟不可信（那篇总结里就遇到快 4.6 秒）：先问 /api/time 要标准时间，
+   用往返时延折半校正，再拿这个基准算"距放票还有多久"。 */
+let CLOCK_SKEW = 0, CLOCK_OK = false, CLOCK_SRC = '';
+
+async function syncClock(){
+  const t0 = Date.now();
+  let d = null;
+  try { d = await getJSON('/api/time'); } catch (e) { d = null; }
+  const t1 = Date.now();
+  if (d && d.epoch_ms) {
+    const serverNow = d.epoch_ms + (t1 - t0) / 2;
+    CLOCK_SKEW = serverNow - t1;          // >0 = 本机慢了
+    CLOCK_OK = !!d.synced;
+    CLOCK_SRC = d.source || '';
+  } else {
+    CLOCK_SKEW = 0; CLOCK_OK = false; CLOCK_SRC = '';
+  }
+  const line = $('clockLine');
+  if (line) {
+    if (!d) {
+      line.textContent = '校时失败：拿不到标准时间，倒计时按本机时钟算';
+    } else if (!d.synced) {
+      line.textContent = '未连上时间服务器（' + (d.error || '网络受限') + '），倒计时按本机时钟算';
+    } else {
+      const s = Math.abs(CLOCK_SKEW / 1000).toFixed(1);
+      line.textContent = '已校时（' + CLOCK_SRC + '）：本机时钟'
+        + (CLOCK_SKEW > 0 ? '慢 ' : '快 ') + s + ' 秒'
+        + (Math.abs(CLOCK_SKEW) > 2000 ? ' · 建议先校准系统时间' : '');
+    }
+  }
+  tickCountdown();
+}
+
+function countdownTarget(){
+  const v = $('openTime') && $('openTime').value;   // datetime-local: YYYY-MM-DDTHH:MM
+  if (!v) return 0;
+  const t = new Date(v).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
+let NOTIFY_ON = false, NOTIFY_TARGET = 0, fired10 = false, fired0 = false;
+
+function fireNotify(title, body){
+  try {
+    if (window.Notification && Notification.permission === 'granted') {
+      new Notification(title, {body: body, tag: 'trip-open'});
+    }
+  } catch (e) { /* 通知失败不影响倒计时 */ }
+}
+
+function tickCountdown(){
+  const box = $('countdown');
+  if (!box) return;
+  const target = countdownTarget();
+  if (!target) { box.hidden = true; NOTIFY_TARGET = 0; fired10 = fired0 = false; return; }
+  if (target !== NOTIFY_TARGET) { NOTIFY_TARGET = target; fired10 = false; fired0 = false; }
+  box.hidden = false;
+  const now = Date.now() + CLOCK_SKEW;
+  let diff = target - now;
+  if (diff <= 0) {
+    // 借"过期时间硬拦截"的思路：选错了日期不该显示成"刚到点"
+    if (diff < -24 * 3600 * 1000) {
+      box.className = 'countdown zero';
+      box.textContent = '这个放票时刻已经过去很久了，检查一下日期/时间';
+      return;
+    }
+    if (NOTIFY_ON && !fired0) {
+      fired0 = true;
+      fireNotify('现在可以预约了', (CHECK && CHECK.place ? CHECK.place + '：' : '')
+        + '到点了，去官方入口预约；本工具只提醒，不代提交。');
+    }
+    const url = (CHECK && CHECK.guide_url)
+      || ('/guide.html?city=' + encodeURIComponent(CURRENT || ''));
+    box.className = 'countdown zero';
+    box.innerHTML = '已到放票时刻 · <a href="' + esc(url)
+      + '" target="_blank" rel="noopener">去官方入口 →</a>';
+    return;
+  }
+  if (NOTIFY_ON && diff <= 10 * 60 * 1000 && !fired10) {
+    fired10 = true;
+    fireNotify('10 分钟后放票', (CHECK && CHECK.place ? CHECK.place + '：' : '')
+      + '提前打开官方入口、准备好信息卡；到点自己点提交。');
+  }
+  box.className = 'countdown';
+  const sec = Math.floor(diff / 1000);
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  box.textContent = '距放票 ' + (d ? d + ' 天 ' : '')
+    + pad(h) + ':' + pad(m) + ':' + pad(s)
+    + (CLOCK_OK ? '' : '（本机时钟，未校准）');
+}
+/* 预约信息卡：借"提前填好、到点粘贴"的思路，但只复制到剪贴板，不替用户输入 */
+const INFO_FIELDS = [['infoName', '姓名'], ['infoPhone', '手机号'],
+                     ['infoOrg', '单位/学校'], ['infoContact', '校内联系人'],
+                     ['infoStaffNo', '联系人教工号']];
+
+function initInfo(){
+  INFO_FIELDS.forEach(function(pair){
+    const el = $(pair[0]);
+    if (!el) return;
+    try { el.value = localStorage.getItem('trip.info.' + pair[0]) || ''; } catch (e) {}
+    el.oninput = function(){
+      try { localStorage.setItem('trip.info.' + pair[0], el.value); } catch (e) {}
+    };
+  });
+  const btn = $('copyInfo');
+  if (btn) btn.onclick = copyInfo;
+}
+
+function copyInfo(){
+  const note = $('infoNote');
+  const vals = INFO_FIELDS.map(function(pair){
+    const el = $(pair[0]);
+    return el ? el.value.trim() : '';
+  }).filter(Boolean);
+  if (!vals.length) { if (note) note.textContent = '还没有填信息'; return; }
+  const text = vals.join('\n');
+  function done(){
+    if (note) note.textContent = '已复制 ' + vals.length + ' 项，去官方表单对应框粘贴';
+  }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { if (note) note.textContent = '复制失败，请手动选择输入框内容'; }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+if ($('notifyBtn')) $('notifyBtn').onclick = async function(){
+  const note = $('notifyNote');
+  if (!('Notification' in window)) {
+    if (note) note.textContent = '这个浏览器不支持系统通知，只能看页面倒计时';
+    return;
+  }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') {
+    if (note) note.textContent = '没有通知权限（可在浏览器地址栏设置里打开）';
+    return;
+  }
+  NOTIFY_ON = true;
+  this.classList.add('notify-on');
+  this.textContent = '🔔 已开启到点提醒';
+  if (note) note.textContent = '放票前 10 分钟与到点各提醒一次；页面需保持打开';
+  tickCountdown();
+};
+/* 权限是浏览器记住的：上次授权过就直接进入"已开启"状态，不用再点一次 */
+function initNotify(){
+  const btn = $('notifyBtn'), note = $('notifyNote');
+  if (!btn) return;
+  if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+    NOTIFY_ON = true;
+    btn.classList.add('notify-on');
+    btn.textContent = '🔔 已开启到点提醒';
+    if (note) note.textContent = '放票前 10 分钟与到点各提醒一次；页面需保持打开';
+  }
+}
+
+initInfo();
+initNotify();
+
+setInterval(tickCountdown, 1000);
+if ($('openTime')) $('openTime').onchange = function(){
+  this.dataset.auto = '0';        // 手动改过，后续不再被官方值覆盖
+  tickCountdown();
+  loadChecklist();
+};
+syncClock();
+setInterval(syncClock, 5 * 60 * 1000);
+
+if ($('loadChecklist')) $('loadChecklist').onclick = loadChecklist;
+if ($('tripDate')) $('tripDate').onchange = function(){ loadChecklist(); tickCountdown(); };
+if ($('icsBtn')) $('icsBtn').onclick = function(){
+  if (!CHECK || !CHECK.ics) { loadChecklist().then(function(){ if (CHECK) downloadText('预约提醒.ics', CHECK.ics, 'text/calendar'); }); return; }
+  downloadText('预约提醒-' + (CHECK.day || '行程') + '.ics', CHECK.ics, 'text/calendar');
+};
+
+/* 订阅链接：指向 /api/checklist.ics，日历 App 会定期来拉；开访问口令时把 code 拼进去 */
+function checklistIcsUrl(){
+  const p = new URLSearchParams();
+  p.set('city', CURRENT || '');
+  const day = ($('tripDate') && $('tripDate').value) || '';
+  const open = ($('openTime') && $('openTime').value) || '';
+  if (day) p.set('date', day);
+  if (open) p.set('open', open);
+  const code = lsGet('trip_code');
+  if (code) p.set('code', code);
+  return location.origin + '/api/checklist.ics?' + p.toString();
+}
+if ($('subBtn')) $('subBtn').onclick = function(){
+  const url = checklistIcsUrl();
+  const note = $('subNote');
+  function done(){
+    if (note) note.textContent = '已复制订阅链接：把它加到日历的「订阅/添加日历」里'
+      + '（服务器需保持可访问，关了服务就拉不到）';
+  }
+  function fallback(){
+    const ta = document.createElement('textarea');
+    ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* 手动复制 */ }
+    ta.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(fallback);
+  } else { fallback(); }
+};
+
+function setActions(key){
+  $('actBox').innerHTML =
+      '<a class="primary" href="/?city=' + encodeURIComponent(key) + '&scenario=visit">🎫 生成访客参观行程</a>'
+    + '<a href="/?city=' + encodeURIComponent(key) + '&scenario=daily">🏫 生成校园日常行程</a>'
+    + '<a href="/guide.html?city=' + encodeURIComponent(key) + '">📋 导览须知</a>'
+    + '<a href="/agent-chat.html">💬 直接和 AI 说需求</a>';
+}
+
+async function load(key){
+  CURRENT = key;
+  const gUrl = '/api/guide?city=' + encodeURIComponent(key);
+  const lUrl = '/api/links?city=' + encodeURIComponent(key);
+  let gOut = null, lOut = null;
+  try { gOut = await getJSON(gUrl); } catch(e){ gOut = null; }
+  try { lOut = await getJSON(lUrl); } catch(e){ lOut = null; }
+  if(gOut && gOut.ok === false && gOut.offline){
+    $('entryBox').innerHTML = '<div class="banner city">离线中：预约入口需要联网读取事实层。</div>';
+  }else{
+    renderEntry((gOut && gOut.guide) || {}, (lOut && lOut.links) || (gOut && gOut.links) || {}, key);
+  }
+  if(lOut && lOut.ok === false && lOut.offline){
+    $('spotBox').innerHTML = '<div class="banner city">离线中：点位链接需要联网生成。</div>';
+  }else if(lOut && lOut.ok === false){
+    $('spotBox').innerHTML = '<div class="empty">' + esc(lOut.error || '读取失败') + '</div>';
+  }else{
+    renderSpots(lOut || {});
+  }
+  setActions(key);
+  loadChecklist();
+  try{ history.replaceState(null, '', '?city=' + encodeURIComponent(key)); }catch(e){}
+}
+
+async function init(){
+  try{
+    const q = new URLSearchParams(location.search);
+    if(q.get('code')) lsSet('trip_code', q.get('code'));
+  }catch(e){}
+  let out;
+  try { out = await getJSON('/api/guide'); }
+  catch(err){
+    $('entryBox').innerHTML = '<div class="banner city">读取失败：' + esc(err) + '</div>';
+    $('spotBox').innerHTML = '<div class="empty">请确认服务已启动</div>';
+    return;
+  }
+  AVAIL = out.available || [];
+  const sel = $('citySel');
+  sel.innerHTML = '<optgroup label="高校 · 入校预约">'
+    + AVAIL.filter(a => a.kind === 'campus').map(a =>
+        '<option value="' + esc(a.key) + '">' + esc(a.name)
+        + (a.has_guide ? '' : '（未配置）') + '</option>').join('')
+    + '</optgroup><optgroup label="城市 · 旅游点位">'
+    + AVAIL.filter(a => a.kind === 'city').map(a =>
+        '<option value="' + esc(a.key) + '">' + esc(a.name) + '</option>').join('')
+    + '</optgroup>';
+  const want = (new URLSearchParams(location.search)).get('city')
+    || (AVAIL.find(a => a.key === 'dalian') || {}).key
+    || (AVAIL[0] || {}).key || '';
+  if(!want){ $('entryBox').innerHTML = '<div class="empty">没有可用的目的地。</div>'; return; }
+  sel.value = want;
+  sel.onchange = () => load(sel.value);
+  $('refresh').onclick = () => load($('citySel').value || CURRENT);
+  load(want);
+}
+init();
+</script>
+</body>
+</html>

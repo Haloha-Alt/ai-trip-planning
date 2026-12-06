@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-11-08T09:59:49",
+  "runs": 60,
+  "queries": 6,
+  "strategy": "stub",
+  "p50_ms": 0.845,
+  "p95_ms": 1.354,
+  "max_ms": 1.741,
+  "threshold_ms": 300.0,
+  "passed": true
+}

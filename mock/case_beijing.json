@@ -1,0 +1,9 @@
+{
+  "_note": "换城市：走 beijing 数据包与它自己的矩阵",
+  "request": {
+    "city": "beijing",
+    "top_n": 4,
+    "daily_budget": 300,
+    "raw_query": "在北京逛一天"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "_note": "驾车：在途时间按 drive 估算",
+  "request": {
+    "mobility": "drive",
+    "top_n": 4
+  }
+}

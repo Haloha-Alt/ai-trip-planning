@@ -1,0 +1,11 @@
+{
+  "_note": "途经点硬顺序 + deadline",
+  "request": {
+    "waypoints": [
+      "伯川图书馆",
+      "第一食堂"
+    ],
+    "deadline": "13:00",
+    "top_n": 4
+  }
+}

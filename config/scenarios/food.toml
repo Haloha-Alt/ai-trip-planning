@@ -1,0 +1,156 @@
+# 场景：food —— 美食模式（到了这座城，先吃明白）
+#
+# 与 date 的根本区别：
+#   date = 两个人有硬时刻（电影/订座），目标是"不误事"；
+#   food = 一天三到五顿，每顿"吃什么、去哪家、排多久队、多少钱"，目标是"吃对"。
+#
+# 排程骨架复用 date 的锚点切段（engine/strategies.py 的 date_plan）：
+# 每一顿 = 一个锚点（到点就得已经进店），段内默认不再塞别的点。
+# 菜单/人均/排队/口味全部来自 `data/cities/<key>/food_guide.csv`，
+# 点位来自 `pois_food.csv`；缺城市数据包时服务层如实说"暂无"。
+#
+# ⚠️ 顶层参数必须写在第一张 [table] 之前，否则会被 TOML 归进那张表。
+
+name = "food"
+default_strategy = "date"
+
+# ---- 时间窗：从早餐到夜宵（夜宵 21:00 起，收在 22:30 前）----
+day_start = "08:00"
+day_end = "22:30"
+
+# ---- 预算：一个人一天吃几顿的口径（per_person）----
+daily_budget = 150.0
+
+# ---- 行程规模 ----
+days = 1
+max_poi_per_day = 6
+# 默认五顿：早 / 午 / 下午茶 / 晚 / 夜宵（服务层会按用户勾选裁剪）
+default_top_n = 5
+default_pace = "normal"
+min_candidates = 4
+
+# ---- 节奏 -> 每天站数系数 ----
+[pace_factor]
+relaxed = 0.8
+normal = 1.0
+packed = 1.2
+
+# ---- 交通方式：吃店基本在步行圈内，跨商圈才坐车 ----
+[transport_speed_kmh]
+walk = 4.5
+bike = 12.0
+bus = 18.0
+metro = 30.0
+car = 35.0
+
+[transport_cost_per_km]
+walk = 0.0
+bike = 0.0
+bus = 2.0
+metro = 3.0
+car = 0.8
+
+default_mode = "walk"
+
+# ---- 权重：美食模式最在意"吃得对味"，价格其次 ----
+[weights]
+satisfaction = 0.55
+cost = 0.25
+time = 0.10
+distance = 0.10
+
+[weight_presets.save]
+satisfaction = 0.40
+cost = 0.45
+time = 0.10
+distance = 0.05
+
+[weight_presets.fast]
+satisfaction = 0.40
+cost = 0.15
+time = 0.35
+distance = 0.10
+
+[weight_presets.comfort]
+satisfaction = 0.60
+cost = 0.15
+time = 0.15
+distance = 0.10
+
+# ---- 兴趣词 -> 标签（与 pois_food.csv 的 category/tags 对得上）----
+[interest_alias]
+"吃海鲜" = ["海鲜"]
+"海鲜" = ["海鲜"]
+"小吃" = ["小吃"]
+"烧烤" = ["烧烤"]
+"早餐" = ["早餐"]
+"早点" = ["早餐"]
+"午饭" = ["正餐", "海鲜", "小吃"]
+"晚饭" = ["正餐", "海鲜", "小吃"]
+"夜宵" = ["夜宵", "烧烤", "小吃"]
+"宵夜" = ["夜宵", "烧烤", "小吃"]
+"甜品" = ["甜品"]
+"咖啡" = ["咖啡"]
+"老字号" = ["老字号"]
+"夜市" = ["夜市"]
+
+# ---- 数据文件（相对 data/ 目录）----
+[data_files]
+pois = "cities/dalian/pois_food.csv"
+matrix = "cities/dalian/travel_matrix.csv"
+# 每个城市自己的美食包；没建就**不借别人的**，由服务层如实报"暂无数据"
+poi_routing = "city_pois:pois_food.csv"
+
+# ---- 饭点：留作未选餐段时的兜底加成 ----
+[meal]
+window = ["11:30", "13:30"]
+categories = ["正餐", "海鲜", "小吃", "早餐"]
+bonus = 0.15
+cooldown_min = 90
+
+# ---- 进店缓冲：点菜/等位 ----
+[anchor_buffer]
+"正餐" = 10
+"海鲜" = 15
+"早餐" = 5
+"小吃" = 5
+default = 0
+
+# ---- 美食模式的业务数值 ----
+[mode]
+# 只排"吃"的锚点，段内不再塞无关站点
+allow_extras = false
+# 预算下限：低于这个数就没法好好吃一顿，服务层会提示而不是硬排
+budget_floor = 30
+# 口味/忌口没选时的默认值
+default_taste = "不限"
+# 默认最多排几顿（面板勾选不受此限）
+max_slots = 4
+# 选店时给交通/饮料留一点余量（没留余量时，最后几块钱常把一顿挤掉）
+budget_reserve_ratio = 0.95
+# 餐段（用户勾选的就是这里的 name）
+[[mode.slots]]
+name = "早餐"
+time = "08:30"
+duration_min = 40
+categories = ["早餐"]
+[[mode.slots]]
+name = "午餐"
+time = "12:00"
+duration_min = 70
+categories = ["正餐", "海鲜", "小吃"]
+[[mode.slots]]
+name = "下午茶"
+time = "15:00"
+duration_min = 40
+categories = ["咖啡", "甜品"]
+[[mode.slots]]
+name = "晚餐"
+time = "18:00"
+duration_min = 90
+categories = ["正餐", "海鲜", "小吃"]
+[[mode.slots]]
+name = "夜宵"
+time = "21:00"
+duration_min = 45
+categories = ["夜宵", "烧烤", "小吃", "夜市"]

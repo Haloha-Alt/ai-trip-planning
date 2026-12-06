@@ -1,0 +1,121 @@
+# 场景：gift —— 伴手礼模式（回去带什么、去哪买、带得走吗）
+#
+# 核心矛盾不是"哪家好吃"，而是**买错 / 带不走 / 送不对人**：
+#   · 海鲜干货能不能带上飞机？冷冻水饺只能自驾；
+#   · 樱桃只有 5-7 月有，且 3 天内要吃掉；
+#   · 给长辈的海参和给同事的烤鱼片，预算和体面程度完全不是一回事。
+#
+# 所以这个模式的产出是**一张购买清单 + 一条买货路线**，而不是"玩几个点"：
+# 清单来自 `gifts.csv`（品名/参考价/保质期/可携带方式/适合送谁），
+# 路线把清单按店铺分组，再用 date 的锚点切段排出"几点到哪家店"。
+#
+# ⚠️ 顶层参数必须写在第一张 [table] 之前。
+
+name = "gift"
+default_strategy = "date"
+
+# ---- 时间窗：商店的营业时间 ----
+day_start = "09:30"
+day_end = "20:00"
+
+# ---- 预算：一次带伴手礼的常规口径（per_person）----
+daily_budget = 300.0
+
+days = 1
+max_poi_per_day = 4
+# 一般 2-3 家店就能买齐：市场买干货、老字号买工艺、临走补漏
+default_top_n = 3
+default_pace = "normal"
+min_candidates = 4
+
+[pace_factor]
+relaxed = 0.8
+normal = 1.0
+packed = 1.2
+
+[transport_speed_kmh]
+walk = 4.5
+bike = 12.0
+bus = 18.0
+metro = 30.0
+car = 35.0
+
+[transport_cost_per_km]
+walk = 0.0
+bike = 0.0
+bus = 2.0
+metro = 3.0
+car = 0.8
+
+default_mode = "walk"
+
+# ---- 权重：伴手礼更在意"买对"，价格也要卡住 ----
+[weights]
+satisfaction = 0.45
+cost = 0.35
+time = 0.10
+distance = 0.10
+
+[weight_presets.save]
+satisfaction = 0.35
+cost = 0.55
+time = 0.05
+distance = 0.05
+
+[weight_presets.fast]
+satisfaction = 0.40
+cost = 0.15
+time = 0.35
+distance = 0.10
+
+[weight_presets.comfort]
+satisfaction = 0.55
+cost = 0.20
+time = 0.15
+distance = 0.10
+
+[interest_alias]
+"特产" = ["特产"]
+"伴手礼" = ["伴手礼"]
+"海鲜干货" = ["海鲜干货"]
+"干货" = ["海鲜干货"]
+"樱桃" = ["樱桃"]
+"贝雕" = ["贝雕"]
+"工艺品" = ["工艺品", "贝雕"]
+"老字号" = ["老字号"]
+"市场" = ["市场"]
+"送长辈" = ["长辈"]
+"送同事" = ["同事"]
+
+[data_files]
+pois = "cities/dalian/pois_gift.csv"
+matrix = "cities/dalian/travel_matrix.csv"
+poi_routing = "city_pois:pois_gift.csv"
+
+[meal]
+window = ["11:30", "13:00"]
+categories = ["正餐"]
+bonus = 0.0
+cooldown_min = 120
+
+[anchor_buffer]
+"市场" = 0
+"商场" = 0
+default = 0
+
+# ---- 伴手礼模式的业务数值 ----
+[mode]
+# 最多跑几家店：店越多越像"逛"，不像"买"
+max_shops = 3
+# 每家店留多久（分钟）
+per_shop_min = 30
+# 预算只用来买清单，留一点余量给"临时加一件"
+budget_slack = 0.9
+# 清单最多几件（再多就不像伴手礼，像批发）
+max_items = 6
+# 默认出发时刻
+start_time = "10:00"
+# 没有指定送礼对象时的默认值
+default_for = "通用"
+# 携带方式：用户不选就按"都行"过滤（只排除明确带不走的）
+default_carry = "any"

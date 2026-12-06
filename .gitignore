@@ -1,0 +1,64 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+
+# ===== PyCharm / IDE =====
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ===== Streamlit =====
+.streamlit/secrets.toml
+
+# ===== 环境变量与密钥 =====
+.env
+*.env
+!.env.example
+
+# ===== 项目输出与缓存 =====
+outputs/
+# 前端渲染自检（_render_check.js）生成的夹具与预览页，随时可重建，不入库
+_preview/
+# 大模型调用缓存（llm/guard.py 落盘），换提示词后删掉它
+
+# 注意：.gitignore 的行内 # 不是注释，注释必须独占一行
+.cache/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Jupyter（可选）=====
+.ipynb_checkpoints/
+
+# ===== LearnBuddy 工作区记忆（本机协作上下文，不参与版本控制）=====
+.learnbuddy/
+
+# ===== 本地备份（不入库）=====
+*.bak
+*.bak.*
+web/index.before-ui-rework.html
+_commit.txt
+
+# ===== У�� 3D ��ͼ��ֻ�ڱ�������¥��ͼ������ֿ�ַ� =====
+web/campus3d/refs/*.jpg
+
+# ===== 答辩视频中间产物（体积大，交付用成片 MP4 单独提交）=====
+_scratch/
+docs/submission/*.avi
+docs/submission/演示-转场-已改.mp4
+docs/submission/演示-转场-已改.pptx
+docs/submission/演示-片头转场.mp4
+docs/submission/*-备份19页.pptx
+
